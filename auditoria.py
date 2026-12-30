@@ -796,7 +796,7 @@ def _situacao(c):
 
 
 def pdf(aud, ctes, memoria=True):
-    import relatorios as R
+    import auditoria_exportacao as R
     res = aud["resumo"] or {}
     doc = R._PDF(f"Auditoria de frete · {aud['nome']}",
                  f"{res.get('ctes', 0)} CT-e · tolerância {R.brl(aud['tolerancia'])} por CT-e · "
@@ -908,7 +908,7 @@ def pdf(aud, ctes, memoria=True):
 
 
 def xlsx(aud, ctes, memoria=True):
-    import relatorios as R
+    import auditoria_exportacao as R
     xl = R._xl()
     res = aud["resumo"] or {}
     wb = xl["Workbook"]()

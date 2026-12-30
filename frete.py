@@ -31,8 +31,7 @@ Tipos de taxa (o "valor" de cada destino significa):
   faixa_peso    faixas "até kg: R$" (em "faixas"); "valor" = R$/kg acima da última faixa
   pct_frete     % sobre a soma das outras taxas (ex.: TDE)
 Condições: sempre | cpf (destinatário pessoa física) | lista (cidade numa lista) | manual.
-No romaneio, cada CT-e pode desligar uma taxa automática (ex.: cliente retira → sem T-CPF)
-ou ligar uma manual.
+O cálculo aceita ajustes opcionais para ligar taxas manuais ou desligar taxas condicionais.
 """
 import json
 import math
@@ -601,8 +600,7 @@ def tabela_vigente(con, data, cnpj_nf=None, cnpjs_dest=(), cnpj_cte=None, permit
       - destinatario: no destinatário ou recebedor do CT-e (frete de entrada, cálculo "inverso");
       - ambos:        em qualquer um dos dois; se a empresa for o remetente, calcula como saída.
     Lista de CNPJs da empresa em branco = qualquer CNPJ (na "ambos", calcula como saída).
-    Lista de CNPJ do CT-e (transportadora, comparada pela raiz) em branco = qualquer uma; cnpj_cte=None não filtra
-    (romaneio sem transportadora identificada).
+    Lista de CNPJ do CT-e (transportadora, comparada pela raiz) em branco = qualquer uma; cnpj_cte=None não filtra.
     Entre as que servem, vence a mais específica (CNPJ da empresa informado > CNPJ do CT-e informado), depois a
     de cálculo como saída e depois a de início de vigência mais recente. Devolve (linha, inverso) ou (None, False)."""
     nf = re.sub(r"\D", "", cnpj_nf or "")

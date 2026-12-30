@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aprovação de Etiquetas</title>
+<title>Auditoria de frete de CT-e</title>
 <style>
   :root {
     --fundo: #f4f5f7; --cartao: #fff; --texto: #1d2330; --suave: #667085;
@@ -14,6 +14,7 @@
   body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
   header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--cartao); border-bottom: 1px solid var(--borda); }
   header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button[aria-current="page"] { background: var(--azul-claro); color: var(--azul); border-color: var(--azul); }
   main { max-width: 1200px; margin: 0 auto; padding: 24px; }
   h2 { margin: 0 0 16px; font-size: 20px; }
   h3 { margin: 32px 0 8px; font-size: 16px; }
@@ -24,16 +25,7 @@
   button.perigo { color: var(--vermelho); }
   input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; width: 100%; }
   .painel { background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-  .campo { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
-  .campo label { color: var(--suave); }
   .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-  .filial { text-align: left; padding: 18px; display: flex; flex-direction: column; gap: 6px; min-height: 110px; }
-  .filial strong { font-size: 20px; }
-  .filial small { color: var(--suave); word-break: break-all; }
-  .filial small.alerta { color: var(--vermelho); }
-  .badge { align-self: flex-start; background: var(--azul-claro); color: var(--azul); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
-  .badge.zero { background: #eef0f3; color: var(--suave); }
   .topo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .topo h2 { margin: 0; flex: 1; }
   .suave { color: var(--suave); font-size: 13px; }
@@ -46,22 +38,11 @@
   td.num, th.num { text-align: right; white-space: nowrap; }
   tbody tr { cursor: pointer; }
   tbody tr:hover { background: #fafbfc; }
-  tbody tr.sel { background: var(--azul-claro); }
-  tr.invalida td { color: var(--vermelho); }
-  #vazio { text-align: center; padding: 32px; color: var(--suave); }
   details summary { cursor: pointer; font-weight: 600; }
   details[open] summary { margin-bottom: 12px; }
   #toast { position: fixed; right: 24px; bottom: 24px; max-width: 420px; background: var(--texto); color: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; white-space: pre-line; }
   #toast.mostrar { opacity: 1; transform: none; }
   #toast.erro { background: var(--vermelho); }
-  .acao-APROVADA { color: var(--verde); font-weight: 600; }
-  .acao-REMOVIDA, .acao-LIMPEZA { color: var(--vermelho); font-weight: 600; }
-  .acao-RESTAURADA { color: var(--azul); font-weight: 600; }
-  .abas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin-bottom: 12px; }
-  .aba { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 16px; color: var(--suave); font-weight: 600; }
-  .aba.ativa { color: var(--azul); border-bottom-color: var(--azul); }
-  .aba .badge { margin-left: 6px; }
-  tr.grupo td { background: #f9fafb; font-weight: 600; font-size: 13px; color: var(--suave); cursor: default; }
   [hidden] { display: none !important; }
   dialog { border: none; border-radius: 10px; padding: 0; width: min(520px, calc(100vw - 32px)); box-shadow: 0 12px 40px rgba(0,0,0,.25); color: var(--texto); }
   dialog::backdrop { background: rgba(20,25,35,.45); }
@@ -70,87 +51,23 @@
   .dlg-rodape { padding: 12px 20px; border-top: 1px solid var(--borda); display: flex; justify-content: flex-end; gap: 8px; }
   select { font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; width: 100%; background: #fff; }
   .rotulo { display: block; color: var(--suave); font-size: 13px; margin: 0 0 4px; }
-  .lista-motivos { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--borda); border-radius: 8px; max-height: 300px; overflow: auto; }
-  .lista-motivos li { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--borda); }
-  .lista-motivos li:last-child { border-bottom: none; }
-  .lista-motivos li span { flex: 1; }
-  .lista-motivos button { padding: 4px 10px; font-size: 13px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 8px 0 16px; }
   .kpi { background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
   .kpi span { color: var(--suave); font-size: 13px; }
   .kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--suave); font-size: 11.5px; }
-  .barra-motivo { display: grid; grid-template-columns: minmax(140px, 240px) 1fr 96px; gap: 12px; align-items: center; padding: 5px 0; }
-  .barra-motivo .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barra-motivo .trilho { height: 18px; position: relative; }
-  .barra-motivo .valor-barra { height: 100%; background: var(--azul); border-radius: 0 4px 4px 0; min-width: 2px; }
-  .barra-motivo:hover .valor-barra { filter: brightness(1.15); }
-  .barra-motivo .qtd { text-align: right; font-variant-numeric: tabular-nums; }
-  .barra-motivo .qtd small { color: var(--suave); margin-left: 6px; }
-  tr.total-linha td { background: #f9fafb; font-variant-numeric: tabular-nums; border-bottom: none; }
-  tr.total-linha + tr.sel-linha td { background: var(--azul-claro); color: var(--azul); }
-  .filial.com-alerta { border-color: var(--vermelho); box-shadow: inset 0 0 0 1px var(--vermelho); }
-  .badge-alerta { background: #fdecea; color: var(--vermelho); }
-  tbody tr.bloqueada td { background: #fdecea; }
-  tbody tr.bloqueada td:first-child { box-shadow: inset 4px 0 0 var(--vermelho); }
-  tbody tr.bloqueada.sel td { background: #f8d7d3; }
-  .tag-alerta { background: var(--vermelho); color: #fff; margin-top: 3px; }
-  /* acordeão de transportadora na lista de pendentes */
-  tr.cab-transp td { background: #eef2f7; border-top: 2px solid #94a3b8; padding: 8px 10px; cursor: pointer; }
-  tr.cab-transp.imprime td { background: #e8f4ec; border-top-color: var(--verde); }
-  .cab-transp-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cab-transp-linha .seta { width: 14px; color: var(--suave); }
-  .cab-transp-linha .flag-imp { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
-  .cab-transp-linha input.destino-transp { width: auto; min-width: 280px; flex: 1; font-size: 13px; padding: 4px 8px; }
-  .cab-transp-linha .para-onde { font-size: 12px; }
-  tr.oculta { display: none; }
-  /* notas com a mesma delivery: ficam juntas, com barra laranja */
-  tbody tr.dup-del td:first-child { box-shadow: inset 4px 0 0 #d97706; }
-  tbody tr.dup-ini td { border-top: 2px solid #d97706; }
-  .tag-dup { background: #fff1d6; color: #8a5300; border: 1px solid #f3c77a; }
-  .aviso-dup { background: #fff8eb; border: 1px solid #f3c77a; color: #6b4300; }
-  .aviso-dup .grupo-dup { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .aviso-dup button { padding: 2px 8px; font-size: 12px; }
-  /* nota de devolução (natureza da operação) */
-  tbody tr.devolucao td { color: var(--vermelho); }
-  tbody tr.devolucao td:first-child { box-shadow: inset 4px 0 0 var(--vermelho); }
-  .tag-devolucao { background: var(--vermelho); color: #fff; margin-left: 6px; vertical-align: 1px; }
-  .natureza { display: block; font-size: 12px; }
-  .aviso-bloqueio { background: #fdecea; border-color: #f1b0a8; color: #7a1d12; }
-  .form-cidade { display: grid; grid-template-columns: 120px 1fr 64px auto; gap: 8px; align-items: end; }
-  .form-cidade input { font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; width: 100%; }
-  tr.cab-grupo td { background: #e8eef8; border-top: 2px solid var(--azul); padding: 8px 10px; cursor: default; }
-  tr.cab-grupo.g-impar td { background: #efe9f7; border-top-color: #6b4fa0; }
-  tr.item-grupo.g-impar td { background: #fbf9fd; }
-  tr.item-grupo td:first-child { box-shadow: inset 3px 0 0 var(--azul); }
-  tr.item-grupo.g-impar td:first-child { box-shadow: inset 3px 0 0 #6b4fa0; }
-  .cab-grupo-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .cab-grupo-linha .espaco { flex: 1; }
-  .cab-grupo-linha .tag { background: #fff; border: 1px solid var(--borda); color: var(--texto); font-size: 12px; padding: 2px 8px; }
-  .num-cte { background: var(--azul); color: #fff; font-weight: 700; border-radius: 6px; padding: 3px 10px; white-space: nowrap; }
-  tr.cab-grupo.g-impar .num-cte { background: #6b4fa0; }
-  .campo-cte { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--suave); }
-  .campo-cte input { width: 110px !important; border: 1px solid var(--borda) !important; background: #fff !important; }
   h3.sub { margin: 0 0 12px; font-size: 15px; }
-  .grupo-botoes { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--borda); }
-  #relComposicao .barra-motivo { grid-template-columns: minmax(160px, 260px) 1fr 170px; }
-  #relRomaneios tr[data-id] { cursor: pointer; }
   .grade-cnpjs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
   .grade-cnpjs label { display: flex; flex-direction: column; gap: 4px; color: var(--suave); font-size: 13px; }
   .grade-cnpjs textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; resize: vertical; color: var(--texto); }
   .grade-cnpjs small { font-size: 12px; }
   .base-cond { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 6px; border-left: 3px solid var(--azul); background: var(--azul-claro); border-radius: 4px; }
   .base-cond small { color: var(--suave); font-size: 11px; white-space: normal; }
-  .fora-base { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--suave); margin-top: 4px; white-space: nowrap; }
-  .fora-base input { width: auto !important; margin: 0; }
   .fluxo-tabela { border: 1px solid var(--borda); border-radius: 6px; margin: 12px 0 0; padding: 8px 12px 10px; font-size: 13px; }
   .fluxo-tabela legend { color: var(--suave); padding: 0 4px; }
   .fluxo-tabela label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
   .fluxo-tabela label input { margin-top: 3px; }
   .fluxo-tabela label:has(input:checked) { background: var(--azul-claro); }
-  .flag-inverso { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 6px; font-size: 13px; }
-  .flag-inverso input { margin-top: 3px; }
-  .flag-inverso:has(input:checked) { background: var(--azul-claro); border-color: var(--azul); }
   .grade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .grade-form label, .rotulo-campo { display: flex; flex-direction: column; gap: 4px; color: var(--suave); font-size: 13px; }
   .grade-form input, .rotulo-campo input, .tab-form input, .tab-form select, .grade-listas input, .grade-listas textarea {
@@ -187,37 +104,9 @@
   .memoria td { padding: 4px 8px; }
   .memoria tr.inativa td { color: var(--suave); }
   .memoria tr.total td { font-weight: 700; border-top: 2px solid var(--borda); }
-  .btn-frete { padding: 3px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .btn-frete.ok { border-color: var(--verde); color: var(--verde); }
-  .btn-frete.pend { border-color: #d9a400; color: #8a6100; background: var(--amarelo); }
-  tr.frete-det td { background: #fff !important; padding: 8px 16px 12px 40px; }
-  .campo-data { font: inherit; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 6px; }
-  table.editor tbody tr { cursor: default; }
-  table.editor td { padding: 4px 6px; vertical-align: middle; }
-  table.editor input { font: inherit; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; width: 100%; background: transparent; }
-  table.editor input:hover { border-color: var(--borda); }
-  table.editor input:focus { border-color: var(--azul); background: #fff; outline: none; }
-  table.editor input.num { text-align: right; }
-  table.editor tr.marcada td { background: #eaf6ef; }
-  /* conferência por leitura da chave de acesso */
-  table.editor tr.item-grupo.conferida td { background: #dff3e5; }
-  table.editor tr.item-grupo.conferida td:first-child { box-shadow: inset 4px 0 0 var(--verde, #1e8e3e); }
-  table.editor tr.item-grupo.nao-conferida td { background: #fdecea; }
-  table.editor tr.item-grupo.nao-conferida td:first-child { box-shadow: inset 4px 0 0 var(--vermelho); }
-  table.editor tr.item-grupo.recem-bipada td { animation: piscar-bip 1.2s ease-out; }
-  @keyframes piscar-bip { 0% { background: #9fd8b0; } 100% { background: #dff3e5; } }
-  .ok-conf { color: #1e8e3e; font-weight: 700; }
-  .painel-conf { border-color: #9fd8b0; }
-  .painel-conf input#bipChave { font-family: ui-monospace, Consolas, monospace; font-size: 15px; max-width: 460px; }
-  .conf-status .tag { font-size: 12px; padding: 2px 8px; }
-  table.editor tr.sem-del input.del { background: #fff8e6; }
-  table.editor tfoot td { background: #f9fafb; padding: 10px; }
   .tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; }
   .tag.ok { background: #e3f4ea; color: var(--verde); }
-  .tag.edit { background: var(--amarelo); color: #8a6100; }
   .tag.aviso { background: var(--amarelo); color: #8a6100; }
-  .vol-cel { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
-  .vol-cel input { width: 70px !important; }
   /* insights da auditoria */
   .ins-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 14px; }
   .ins-kpis div { border: 1px solid var(--borda); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; }
@@ -296,34 +185,17 @@
   .area-arquivos.sobre { border-color: var(--azul); background: var(--azul-claro); }
   .progresso { height: 6px; background: var(--borda); border-radius: 3px; overflow: hidden; margin-top: 8px; }
   .progresso div { height: 100%; background: var(--azul); width: 0; transition: width .2s; }
-  .acoes-rom { display: flex; gap: 6px; justify-content: flex-end; }
-  .acoes-rom button { padding: 4px 10px; font-size: 13px; }
-  .mapa-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .amostra-wrap { overflow: auto; max-height: 200px; border: 1px solid var(--borda); border-radius: 6px; }
-  #amostra { border: none; font-size: 13px; }
-  #amostra th, #amostra td { white-space: nowrap; padding: 4px 8px; }
-  #amostra .col-nf { background: #e8f0fc; }
-  #amostra .col-del { background: #eaf6ef; }
-  .slots-logo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .slot .previews { display: flex; gap: 8px; flex-wrap: wrap; }
-  .logo-card { border: 1px solid var(--borda); border-radius: 8px; padding: 8px; width: 170px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
-  .logo-card img { max-width: 150px; max-height: 60px; object-fit: contain; }
-  .logo-card button, .logo-add { font-size: 12px; padding: 3px 8px; }
-  .logo-add { width: 170px; min-height: 100px; border-style: dashed; color: var(--suave); }
-  button.link { border: none; background: none; color: var(--azul); padding: 0; text-decoration: underline; }
+  .acoes-tabela { display: flex; gap: 6px; justify-content: flex-end; }
+  .acoes-tabela button { padding: 4px 10px; font-size: 13px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Aprovação de Etiquetas NF-e</h1>
-  <button id="btnRom" title="Emitir e consultar romaneios">🚚 Romaneios</button>
-  <button id="btnFrete" title="Tabelas de frete por emitente">💲 Frete</button>
-  <button id="btnDash" title="Resumo das remoções por motivo">📊 Dashboard</button>
-  <button id="btnMotivos" title="Cadastro de motivos de cancelamento">☰ Motivos</button>
-  <button id="btnConfig" title="Histórico e alerta sonoro">⚙ Configurações</button>
+  <h1>Auditoria de frete de CT-e</h1>
+  <button id="btnAuditoria" aria-current="page">Auditorias</button>
+  <button id="btnFrete">Tabelas de frete</button>
 </header>
 
-<!-- Janela: remover notas -->
 <dialog id="dlgListas">
   <form method="dialog" id="formListas">
     <div class="dlg-topo">Incluir na lista da tabela</div>
@@ -361,634 +233,23 @@
   </form>
 </dialog>
 
-<dialog id="dlgRemover">
-  <form method="dialog" id="formRemover">
-    <div class="dlg-topo" id="tituloRemover">Remover notas</div>
-    <div class="dlg-corpo">
-      <label class="rotulo" for="selMotivo">Motivo *</label>
-      <select id="selMotivo" required></select>
-      <p class="suave" id="semMotivos" hidden>
-        Nenhum motivo cadastrado. <button type="button" class="link" id="lnkCadastrar">Cadastrar motivos</button>
-      </p>
-      <label class="rotulo" for="obsMotivo" style="margin-top:12px">Observação (opcional)</label>
-      <input type="text" id="obsMotivo" maxlength="200" placeholder="Ex.: pedido 4521, solicitado pelo comercial">
-    </div>
-    <div class="dlg-rodape">
-      <button type="button" id="btnCancelarRem">Cancelar</button>
-      <button type="submit" class="primario" id="btnConfirmarRem" style="background:var(--vermelho);border-color:var(--vermelho)">Remover</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- Janela: cadastro de motivos -->
-<dialog id="dlgMotivos">
-  <div class="dlg-topo">Motivos de cancelamento</div>
-  <div class="dlg-corpo">
-    <ul class="lista-motivos" id="listaMotivos"></ul>
-    <form id="formNovoMotivo" class="linha" style="flex-wrap:nowrap">
-      <input type="text" id="novoMotivo" maxlength="100" placeholder="Novo motivo">
-      <button type="submit" class="primario" style="white-space:nowrap">+ Incluir</button>
-    </form>
-  </div>
-  <div class="dlg-rodape">
-    <button type="button" id="btnFecharMotivos">Fechar</button>
-  </div>
-</dialog>
-
-<!-- Janela: importar deliveries de uma planilha -->
-<dialog id="dlgPlanilha" style="width:min(760px, calc(100vw - 32px))">
-  <div class="dlg-topo">Importar deliveries de uma planilha</div>
-  <div class="dlg-corpo">
-    <label class="rotulo" for="arqPlanilha">Planilha com nota fiscal e delivery (.xlsx ou .csv)</label>
-    <input type="file" id="arqPlanilha" accept=".xlsx,.xlsm,.csv,.txt">
-    <div id="mapeamento" hidden style="margin-top:16px">
-      <p class="suave" id="infoPlanilha" style="margin:0 0 12px"></p>
-      <div class="mapa-colunas">
-        <div><label class="rotulo" for="colNf">Coluna da NOTA FISCAL</label><select id="colNf"></select></div>
-        <div><label class="rotulo" for="colDel">Coluna do DELIVERY</label><select id="colDel"></select></div>
-      </div>
-      <div class="amostra-wrap"><table id="amostra"></table></div>
-      <p id="infoMapa" class="suave" style="margin:10px 0 0"></p>
-      <label class="linha" style="margin-top:10px;gap:6px"><input type="checkbox" id="salvarMapa"> Salvar o nome destas colunas para mapear automaticamente nas próximas importações</label>
-      <label class="linha" style="margin-top:6px;gap:6px"><input type="checkbox" id="substituirDel"> Substituir deliveries já preenchidos (inclusive os lidos do XML)</label>
-    </div>
-  </div>
-  <div class="dlg-rodape">
-    <button type="button" id="btnFecharPlanilha">Cancelar</button>
-    <button type="button" class="primario" id="btnAplicarPlanilha" disabled>Marcar deliveries</button>
-  </div>
-</dialog>
-
-<!-- Janela: incluir filial (nome e as 4 pastas definidos pelo usuário) -->
-<dialog id="dlgFiliais" style="width:min(640px, calc(100vw - 32px))">
-  <form id="formFilial">
-    <div class="dlg-topo">Incluir filial</div>
-    <div class="dlg-corpo">
-      <label class="rotulo" for="novaPastaPai">Pasta pai</label>
-      <input type="text" id="novaPastaPai" style="margin-bottom:12px" placeholder="Ex.: C:\Users\usuario\OneDrive - Empresa\automacao\filiais">
-      <label class="rotulo" for="novaOrigem">Pasta de origem (onde chegam os XMLs pendentes da filial)</label>
-      <input type="text" id="novaOrigem" style="margin-bottom:12px" placeholder="Ex.: C:\Users\usuario\OneDrive - Empresa\automacao\filiais\4404 - POA">
-      <label class="rotulo" for="novoDestino">Pasta de destino (aprovadas)</label>
-      <input type="text" id="novoDestino" style="margin-bottom:12px" placeholder="Pasta para onde vão as notas aprovadas">
-      <label class="rotulo" for="novaRemovidas">Pasta de removidas (opcional)</label>
-      <input type="text" id="novaRemovidas" style="margin-bottom:12px" placeholder="Vazio = <origem>\_Removidas">
-      <label class="rotulo" for="novoNomeFilial">Nome da filial</label>
-      <input type="text" id="novoNomeFilial" maxlength="60" placeholder="Ex.: 4404 - POA">
-      <p class="suave" style="margin:8px 0 0">O nome aparece no histórico e nos romaneios. Se ficar vazio, usa o nome da pasta.</p>
-    </div>
-    <div class="dlg-rodape">
-      <button type="button" id="btnFecharFiliais">Cancelar</button>
-      <button type="submit" class="primario">Incluir</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- Janela: cadastro de transportadoras (pelo CNPJ raiz) -->
-<dialog id="dlgTransportadoras" style="width:min(860px, calc(100vw - 32px))">
-  <div class="dlg-topo">Transportadoras</div>
-  <div class="dlg-corpo">
-    <p class="suave" style="margin:0 0 12px">As transportadoras entram aqui sozinhas quando aparecem nos XMLs, identificadas pelo
-      <strong>CNPJ raiz</strong> (8 primeiros dígitos: todas as filiais da transportadora). O nome e o logo saem no romaneio.</p>
-    <div id="avisoLegado"></div>
-    <div class="amostra-wrap" style="max-height:420px"><table>
-      <thead><tr><th>CNPJ raiz</th><th>Nome no romaneio</th><th>Logo</th><th class="num">Romaneios</th></tr></thead>
-      <tbody id="corpoTransps"></tbody>
-    </table></div>
-    <input type="file" id="arqLogoTransp" accept="image/png,image/jpeg" hidden>
-  </div>
-  <div class="dlg-rodape"><button type="button" id="btnFecharTransps">Fechar</button></div>
-</dialog>
-
-<!-- Janela: adicionar notas a um romaneio em andamento -->
-<dialog id="dlgAddNotas" style="width:min(940px, calc(100vw - 32px))">
-  <div class="dlg-topo" id="tituloAddNotas">Adicionar notas ao romaneio</div>
-  <div class="dlg-corpo">
-    <div class="abas">
-      <button type="button" class="aba ativa" data-aba="aprov">Aprovadas</button>
-      <button type="button" class="aba" data-aba="pend">Pendentes na pasta</button>
-      <button type="button" class="aba" data-aba="chave">Pela chave de acesso</button>
-    </div>
-
-    <div id="addAprov">
-      <div class="barra">
-        <label class="suave" for="addInicio">Aprovadas de</label>
-        <input type="date" id="addInicio" class="campo-data">
-        <label class="suave" for="addFim">até</label>
-        <input type="date" id="addFim" class="campo-data">
-        <label class="suave" for="addEmiIni" style="margin-left:8px" title="Deixe as datas de aprovação vazias para buscar só pela emissão (todo o histórico guardado)">Emitidas de</label>
-        <input type="date" id="addEmiIni" class="campo-data">
-        <label class="suave" for="addEmiFim">até</label>
-        <input type="date" id="addEmiFim" class="campo-data">
-        <span class="espaco"></span>
-        <label class="linha" style="gap:6px" title="Ex.: nota faturada com outra transportadora e corrigida por carta de correção">
-          <input type="checkbox" id="addOutrasAprov"> Mostrar outras transportadoras</label>
-        <label class="linha" style="gap:6px" title="Notas que já estão em algum romaneio (ficam ocultas enquanto desmarcado)">
-          <input type="checkbox" id="addRomAprov"> Mostrar notas já romaneadas</label>
-      </div>
-      <div class="amostra-wrap" style="max-height:340px"><table>
-        <thead><tr><th style="width:36px"><input type="checkbox" id="addTodasAprov" title="Selecionar todas"></th>
-          <th>NF</th><th>Série</th><th>Emissão</th><th>Destinatário</th><th>Delivery</th><th class="num">Vol.</th><th>Aprovada em</th><th>Situação</th></tr></thead>
-        <tbody id="corpoAddAprov"></tbody>
-      </table></div>
-      <p class="suave" id="vazioAddAprov" hidden style="text-align:center;padding:16px">Nenhuma nota aprovada neste computador nessa filial e período.</p>
-      <p class="suave" id="ocultasAddAprov" style="margin:8px 0 0"></p>
-      <p class="aviso aviso-dup" id="avisoDelAddAprov" hidden style="margin:8px 0 0"></p>
-    </div>
-
-    <div id="addPend" hidden>
-      <p class="aviso" style="margin:0 0 10px">Estas notas <strong>ainda não foram aprovadas</strong> e continuam na pasta de origem.
-        Incluir no romaneio não aprova a nota nem tira o XML da pasta.</p>
-      <div class="linha" style="gap:16px;margin-bottom:8px">
-        <label class="linha" style="gap:6px" title="Ex.: nota faturada com outra transportadora e corrigida por carta de correção">
-          <input type="checkbox" id="addOutrasPend"> Mostrar outras transportadoras</label>
-        <label class="linha" style="gap:6px" title="Notas que já estão em algum romaneio (ficam ocultas enquanto desmarcado)">
-          <input type="checkbox" id="addRomPend"> Mostrar notas já romaneadas</label>
-      </div>
-      <div class="amostra-wrap" style="max-height:340px"><table>
-        <thead><tr><th style="width:36px"><input type="checkbox" id="addTodasPend" title="Selecionar todas"></th>
-          <th>NF</th><th>Série</th><th>Destinatário</th><th>Delivery</th><th class="num">Vol.</th><th>Situação</th></tr></thead>
-        <tbody id="corpoAddPend"></tbody>
-      </table></div>
-      <p class="suave" id="vazioAddPend" hidden style="text-align:center;padding:16px">Nenhuma nota pendente na pasta desta filial.</p>
-      <p class="suave" id="ocultasAddPend" style="margin:8px 0 0"></p>
-      <p class="aviso aviso-dup" id="avisoDelAddPend" hidden style="margin:8px 0 0"></p>
-    </div>
-
-    <div id="addChave" hidden>
-      <label class="rotulo" for="addChaveInput">Bipe ou cole a chave de acesso (44 dígitos) e tecle Enter</label>
-      <input type="text" id="addChaveInput" inputmode="numeric" autocomplete="off" placeholder="Chave de acesso da NF-e"
-             style="font-family:ui-monospace,Consolas,monospace;font-size:15px;max-width:520px">
-      <p class="suave" style="margin:8px 0 10px">Procura primeiro nas notas aprovadas, depois nas pendentes da pasta. Se não achar o XML,
-        a nota entra só com número, série e chave: preencha delivery e volumes na tabela.</p>
-      <ul id="addChaveLog" style="margin:0;padding-left:18px"></ul>
-    </div>
-  </div>
-  <div class="dlg-rodape" style="align-items:center">
-    <span class="suave" id="contAddNotas" style="margin-right:auto"></span>
-    <span class="suave">As notas só entram no romaneio ao clicar em Salvar.</span>
-    <button type="button" id="btnFecharAddNotas">Fechar</button>
-    <button type="button" class="primario" id="btnConfirmarAdd" disabled>Adicionar selecionadas</button>
-  </div>
-</dialog>
-
-<!-- Janela: conferência de nota com 2 ou mais volumes -->
-<dialog id="dlgVolumes" style="width:min(480px, calc(100vw - 32px))">
-  <form id="formVolumes" novalidate>
-    <div class="dlg-topo" id="tituloVolumes">Confirme os volumes</div>
-    <div class="dlg-corpo">
-      <p style="margin:0 0 10px;font-size:16px" id="volTexto"></p>
-      <label class="rotulo" for="volContados">Quantos volumes você conferiu?</label>
-      <input type="number" id="volContados" min="0" max="9999" step="1" inputmode="numeric" autocomplete="off"
-             style="font-size:22px;max-width:140px;padding:6px 10px">
-      <p id="volMsg" style="margin:10px 0 0" hidden></p>
-    </div>
-    <div class="dlg-rodape">
-      <button type="button" id="btnVolCancelar">Cancelar (fica pendente)</button>
-      <button type="button" id="btnVolAjustar" hidden></button>
-      <button type="submit" class="primario">Confirmar</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- Janela: chave bipada que não está no romaneio -->
-<dialog id="dlgBipFora" style="width:min(520px, calc(100vw - 32px))">
-  <div class="dlg-topo" style="background:var(--vermelho);color:#fff">⚠ Nota não está neste romaneio</div>
-  <div class="dlg-corpo">
-    <p style="margin:0 0 10px;font-size:16px" id="bipForaTexto"></p>
-    <p class="suave" style="margin:0;word-break:break-all" id="bipForaChave"></p>
-  </div>
-  <div class="dlg-rodape">
-    <button type="button" id="btnBipForaAdd" hidden title="Inclui esta nota no romaneio e já a marca como conferida">Adicionar ao romaneio</button>
-    <button type="button" class="primario" id="btnBipForaOk">OK, continuar conferindo</button>
-  </div>
-</dialog>
-
-<!-- Janela: cidades não atendidas pela transportadora (por filial) -->
-<dialog id="dlgCidades" style="width:min(760px, calc(100vw - 32px))">
-  <div class="dlg-topo" id="tituloCidades">Cidades não atendidas</div>
-  <div class="dlg-corpo">
-    <p class="suave" style="margin:0 0 12px">Notas desta filial com destino a estas cidades ficam em vermelho, com alerta sonoro.
-      A comparação usa o código do município do XML (cMun). <strong>Global</strong> vale para todas as transportadoras
-      (ex.: frete municipal feito por motoboy); as demais valem só para a transportadora escolhida.</p>
-    <div class="amostra-wrap" style="max-height:240px;margin-bottom:16px">
-      <table id="tabCidades"></table>
-    </div>
-    <label class="rotulo" for="cidTransp">Vale para</label>
-    <select id="cidTransp" style="margin-bottom:12px"></select>
-    <label class="rotulo" for="selCidadeNota">Incluir a partir de uma nota pendente</label>
-    <select id="selCidadeNota" style="margin-bottom:12px"></select>
-    <form id="formCidade" class="form-cidade">
-      <div><label class="rotulo" for="cidCmun">Código (cMun)</label><input type="text" id="cidCmun" maxlength="7" inputmode="numeric" placeholder="4314902"></div>
-      <div><label class="rotulo" for="cidNome">Cidade</label><input type="text" id="cidNome" maxlength="80" placeholder="Porto Alegre"></div>
-      <div><label class="rotulo" for="cidUf">UF</label><input type="text" id="cidUf" maxlength="2" placeholder="RS"></div>
-      <button type="submit" class="primario">+ Incluir</button>
-    </form>
-  </div>
-  <div class="dlg-rodape"><button type="button" id="btnFecharCidades">Fechar</button></div>
-</dialog>
-
-<!-- Janela: aparência do romaneio (logos gerais; nome e logo da transportadora ficam no cadastro de transportadoras) -->
-<dialog id="dlgAparencia" style="width:min(640px, calc(100vw - 32px))">
-  <div class="dlg-topo">Aparência do romaneio</div>
-  <div class="dlg-corpo">
-    <p class="suave" style="margin:0 0 12px">O nome e o logo da transportadora agora ficam em <strong>🚚 Transportadoras</strong>, um para cada transportadora.</p>
-    <div class="slots-logo">
-      <div class="slot" data-tipo="empresa"><span class="rotulo">Logo da empresa (topo)</span><div class="previews"></div></div>
-      <div class="slot" data-tipo="parceiro" style="grid-column:1/-1"><span class="rotulo">Logos do rodapé do bloco (até 3)</span><div class="previews"></div></div>
-    </div>
-    <p class="suave" style="margin:12px 0 0">PNG ou JPG. Fundo transparente fica melhor. Um logo novo da empresa substitui o anterior.</p>
-    <input type="file" id="arqLogo" accept="image/png,image/jpeg" hidden>
-  </div>
-  <div class="dlg-rodape"><button type="button" id="btnFecharAparencia">Fechar</button></div>
-</dialog>
-
 <main>
-  <!-- Configurações gerais (as pastas são definidas em cada filial) -->
-  <section id="config" class="painel" hidden>
-    <div class="campo">
-      <label>Banco de dados</label>
-      <div id="infoBanco" class="suave"></div>
-    </div>
-    <div class="campo">
-      <label for="diasHist">Dias de histórico</label>
-      <div class="linha">
-        <input type="number" id="diasHist" min="0" max="3650" step="1" style="width:110px;font:inherit;padding:8px 10px;border:1px solid var(--borda);border-radius:6px">
-        <span class="suave">Registros mais antigos são apagados do banco ao iniciar o programa. 0 = guardar tudo.</span>
-      </div>
-    </div>
-    <div class="campo">
-      <label for="somAlerta">Alerta sonoro</label>
-      <div class="linha">
-        <label class="linha" style="gap:6px"><input type="checkbox" id="somAlerta"> Tocar alerta quando chegar nota para cidade não atendida</label>
-        <button type="button" id="btnTestarSom" style="padding:4px 10px;font-size:13px">▶ Testar</button>
-      </div>
-    </div>
-    <div class="linha">
-      <span class="suave">As pastas são definidas em cada filial (botão "+ Incluir filial" e "Pastas desta filial").</span>
-      <span style="flex:1"></span>
-      <button class="primario" id="btnSalvarConfig">Salvar</button>
-    </div>
-  </section>
-
-  <!-- Dashboard -->
-  <section id="telaDash" hidden>
+  <section>
     <div class="topo">
-      <button id="btnVoltarDash">← Filiais</button>
-      <h2>Remoções por motivo</h2>
-    </div>
-    <div class="barra">
-      <label class="suave" for="dashDias">Período</label>
-      <select id="dashDias" style="width:auto">
-        <option value="7">Últimos 7 dias</option>
-        <option value="30" selected>Últimos 30 dias</option>
-        <option value="90">Últimos 90 dias</option>
-        <option value="365">Últimos 12 meses</option>
-        <option value="">Personalizado</option>
-      </select>
-      <label class="suave" for="dashInicio">De</label>
-      <input type="date" id="dashInicio" class="campo-data">
-      <label class="suave" for="dashFim">até</label>
-      <input type="date" id="dashFim" class="campo-data">
-      <label class="suave" for="dashFilial" style="margin-left:8px">Filial</label>
-      <select id="dashFilial" style="width:auto"><option value="">Todas</option></select>
-      <label class="suave" for="dashTransp" style="margin-left:8px">Transportadora</label>
-      <select id="dashTransp" style="width:auto"><option value="*">Todas</option></select>
-      <span class="espaco"></span>
-      <span class="suave" id="dashRetencao"></span>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi"><span>Aprovadas</span><strong id="kAprov">0</strong></div>
-      <div class="kpi"><span>Removidas</span><strong id="kRem">0</strong></div>
-      <div class="kpi"><span>Taxa de remoção</span><strong id="kTaxa">–</strong><small>removidas ÷ (aprovadas + removidas)</small></div>
-      <div class="kpi"><span>Restauradas</span><strong id="kRest">0</strong></div>
-    </div>
-
-    <div class="painel">
-      <h3 style="margin:0 0 12px">Quantidade de notas removidas por motivo</h3>
-      <div id="barras"></div>
-      <p class="suave" id="semDados" hidden>Nenhuma remoção no período.</p>
-    </div>
-
-    <div class="painel">
-      <h3 style="margin:0 0 12px">Por filial</h3>
-      <table>
-        <thead><tr><th>Filial</th><th class="num">Aprovadas</th><th class="num">Removidas</th><th class="num">Taxa de remoção</th><th class="num">Restauradas</th></tr></thead>
-        <tbody id="corpoDashFilial"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Tela inicial: botões das filiais -->
-  <section id="telaFiliais">
-    <div class="topo">
-      <h2>Escolha a filial</h2>
-      <span class="espaco" style="flex:1"></span>
-      <button class="primario" id="btnNovaFilial">+ Incluir filial</button>
-    </div>
-    <div id="grade" class="grade"></div>
-  </section>
-
-  <!-- Tela da filial: lista de notas -->
-  <section id="telaNotas" hidden>
-    <div class="topo">
-      <button id="btnVoltar">← Filiais</button>
-      <h2 id="tituloFilial"></h2>
-      <span class="suave" id="lidoEm"></span>
-      <button id="btnCidades" title="Cidades que a transportadora não atende a partir desta filial">🚫 Cidades não atendidas</button>
-    </div>
-
-    <div id="avisoDestino" class="aviso" hidden></div>
-
-    <details class="painel" id="painelPastas">
-      <summary>Pastas desta filial</summary>
-      <div class="campo">
-        <label for="pastaPaiFilial">Pasta pai</label>
-        <input type="text" id="pastaPaiFilial" placeholder="Pasta pai desta filial">
-      </div>
-      <div class="campo">
-        <label for="origem">Origem (pendentes)</label>
-        <input type="text" id="origem" placeholder="Pasta onde chegam os XMLs pendentes desta filial">
-      </div>
-      <div class="campo">
-        <label for="destino">Destino (aprovadas)</label>
-        <input type="text" id="destino" placeholder="Pasta para onde vão as notas aprovadas">
-      </div>
-      <div class="campo">
-        <label for="removidas">Removidas (opcional)</label>
-        <input type="text" id="removidas">
-      </div>
-      <div class="campo">
-        <label for="semImpressao">Aprovadas sem impressão (opcional)</label>
-        <input type="text" id="semImpressao">
-      </div>
-      <div class="linha">
-        <span class="suave" id="infoSemImpressao"></span>
-        <button id="btnLimparSemImp" class="perigo" style="padding:4px 10px;font-size:13px" title="Apaga os XMLs da pasta de aprovadas sem impressão (os dados do romaneio já ficaram guardados)">🗑 Limpar aprovadas sem impressão</button>
-        <span style="flex:1"></span>
-        <button class="perigo" id="btnRetirarFilial" title="Tira a filial da lista de filiais. Não apaga arquivos, histórico nem romaneios.">Retirar da lista</button>
-        <button class="primario" id="btnSalvarPastas">Salvar pastas</button>
-      </div>
-    </details>
-
-    <div class="abas">
-      <button class="aba ativa" id="abaPendentes">Pendentes <span class="badge" id="qtdPendentes">0</span></button>
-      <button class="aba" id="abaRemovidas">Removidas <span class="badge zero" id="qtdRemovidas">0</span></button>
-    </div>
-
-    <!-- Aba Pendentes -->
-    <div id="vistaPendentes">
-      <div class="aviso aviso-bloqueio" id="avisoBloqueio" hidden></div>
-      <div class="aviso aviso-dup" id="avisoDelPend" hidden></div>
-      <div class="barra">
-        <button id="btnAtualizar">↻ Atualizar</button>
-        <span class="suave" id="contador"></span>
-        <span class="espaco"></span>
-        <button class="perigo" id="btnRemover" disabled>Remover selecionadas</button>
-        <button class="primario" id="btnAprovar" disabled>Aprovar selecionadas</button>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th style="width:36px"><input type="checkbox" id="todas" title="Selecionar todas"></th>
-            <th>NF</th><th>Série</th><th>Emissão</th><th>Destinatário</th><th>Cidade/UF</th>
-            <th>Delivery</th><th class="num">Valor</th><th class="num">Vol.</th>
-          </tr>
-        </thead>
-        <tbody id="corpoNotas"></tbody>
-        <tfoot id="rodapePend">
-          <tr class="total-linha">
-            <td></td>
-            <td colspan="7"><strong>Total</strong> · <span id="totNotas">0</span></td>
-            <td class="num"><strong id="totVol">0</strong></td>
-          </tr>
-          <tr class="total-linha sel-linha" id="linhaSel" hidden>
-            <td></td>
-            <td colspan="7">Selecionadas · <span id="selNotas">0</span></td>
-            <td class="num"><strong id="selVol">0</strong></td>
-          </tr>
-        </tfoot>
-      </table>
-      <div id="vazio" hidden>Nenhuma nota pendente nesta filial.</div>
-    </div>
-
-    <!-- Aba Removidas -->
-    <div id="vistaRemovidas" hidden>
-      <div class="barra">
-        <span class="suave" id="contadorRem"></span>
-        <span class="espaco"></span>
-        <button class="perigo" id="btnLimpar">🗑 Limpar pasta "Removidas"</button>
-        <button class="primario" id="btnRestaurar" disabled>Restaurar selecionadas</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:36px"><input type="checkbox" id="todasRem" title="Selecionar todas"></th>
-            <th>NF</th><th>Emissão</th><th>Destinatário</th><th>Cidade/UF</th>
-            <th class="num">Valor</th><th>Motivo</th><th>Removida por</th>
-          </tr>
-        </thead>
-        <tbody id="corpoRem"></tbody>
-      </table>
-      <div id="vazioRem" class="suave" style="text-align:center;padding:32px" hidden>Nenhuma nota removida.</div>
-      <p class="suave" id="pastaRem"></p>
-    </div>
-
-    <h3>Histórico</h3>
-    <table>
-      <thead><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>NF</th><th>Motivo</th><th>Resultado</th></tr></thead>
-      <tbody id="corpoLog"></tbody>
-    </table>
-  </section>
-
-  <!-- Romaneios: lista e criação -->
-  <section id="telaRom" hidden>
-    <div class="topo">
-      <button id="btnVoltarRom">← Filiais</button>
-      <h2>Romaneios</h2>
-      <button id="btnTransportadoras" title="Nome e logo de cada transportadora no romaneio">🚚 Transportadoras</button>
-      <button id="btnAparencia">🖼 Aparência</button>
-      <button class="primario" id="btnNovoRom">+ Novo romaneio</button>
-    </div>
-
-    <div class="painel" id="painelNovoRom" hidden>
-      <h3 style="margin:0 0 12px">Novo romaneio · notas aprovadas</h3>
-      <div class="barra">
-        <label class="suave" for="novoFilial">Filial</label>
-        <select id="novoFilial" style="width:auto"></select>
-        <label class="suave" for="novoInicio" style="margin-left:8px">Aprovadas de</label>
-        <input type="date" id="novoInicio" class="campo-data">
-        <label class="suave" for="novoFim">até</label>
-        <input type="date" id="novoFim" class="campo-data">
-        <label class="suave" for="novoEmiIni" style="margin-left:8px" title="Deixe as datas de aprovação vazias para buscar só pela emissão (todo o histórico guardado)">Emitidas de</label>
-        <input type="date" id="novoEmiIni" class="campo-data">
-        <label class="suave" for="novoEmiFim">até</label>
-        <input type="date" id="novoEmiFim" class="campo-data">
-        <label class="suave" for="novoTransp" style="margin-left:8px">Transportadora</label>
-        <select id="novoTransp" style="width:auto"></select>
-        <label class="linha" style="gap:6px" title="Desbloqueia notas de outra transportadora (ex.: faturada com X e corrigida para Y por carta de correção)">
-          <input type="checkbox" id="novoOutras"> Mostrar outras transportadoras</label>
-        <label class="linha" style="gap:6px" title="Notas que já estão em algum romaneio (ficam ocultas enquanto desmarcado)">
-          <input type="checkbox" id="novoRomaneadas"> Mostrar notas já romaneadas</label>
-        <span class="espaco"></span>
-        <span class="suave" id="contNovo"></span>
-      </div>
-      <table>
-        <thead><tr>
-          <th style="width:36px"><input type="checkbox" id="todasNovo" title="Selecionar todas"></th>
-          <th>NF</th><th>Série</th><th>Emissão</th><th>Destinatário</th><th>Delivery</th><th class="num">Volumes</th><th>Aprovada em</th><th>Por</th><th>Situação</th>
-        </tr></thead>
-        <tbody id="corpoNovo"></tbody>
-      </table>
-      <p class="suave" id="vazioNovo" hidden style="text-align:center;padding:16px">Nenhuma nota aprovada neste computador nessa filial e período.</p>
-      <p class="aviso aviso-dup" id="avisoDelNovo" hidden style="margin:12px 0 0"></p>
-      <p class="aviso" id="avisoIndisp" hidden style="margin:12px 0 0">
-        Algumas notas foram aprovadas antes da atualização do programa, quando volumes e delivery ainda não eram guardados,
-        e o XML já saiu da pasta de destino. Elas entram no romaneio com volume 0 e sem delivery: preencha na tela de edição
-        ou use "Importar deliveries".
-      </p>
-      <div class="linha" style="margin-top:12px">
-        <span class="suave" id="ocultasNovo"></span>
-        <span class="espaco" style="flex:1"></span>
-        <button id="btnCancelarNovo">Cancelar</button>
-        <button class="primario" id="btnCriarRom">Criar romaneio</button>
-      </div>
-    </div>
-
-    <div class="barra">
-      <label class="suave" for="romFiltroTransp">Transportadora</label>
-      <select id="romFiltroTransp" style="width:auto"><option value="*">Todas</option></select>
-    </div>
-    <table>
-      <thead><tr>
-        <th>Nº</th><th>Data</th><th>Filial</th><th>Transportadora</th><th class="num">Notas</th><th class="num">CT-e</th><th class="num">Volumes</th>
-        <th class="num">Frete</th><th>Delivery</th><th>Criado</th><th style="text-align:right">Ações</th>
-      </tr></thead>
-      <tbody id="corpoRomaneios"></tbody>
-    </table>
-    <p class="suave" id="retencaoRom"></p>
-  </section>
-
-  <!-- Romaneio: edição -->
-  <section id="telaEditor" hidden>
-    <div class="topo">
-      <button id="btnVoltarEditor">← Romaneios</button>
-      <h2 id="tituloEditor"></h2>
-      <span class="suave" id="statusEditor"></span>
-    </div>
-    <div class="painel">
-      <div class="barra" style="margin:0">
-        <label class="suave" for="romData">Data</label>
-        <input type="date" id="romData" class="campo-data">
-        <span class="suave" id="romDataAuto"></span>
-        <label class="suave" for="romTranspSel" style="margin-left:16px">Transportadora</label>
-        <select id="romTranspSel" style="width:auto" title="Nome e logo saem do cadastro de transportadoras"></select>
-        <span class="espaco"></span>
-        <button id="btnConferir" title="Conferir as notas do romaneio bipando a chave de acesso">✅ Conferir notas</button>
-        <button id="btnImportar">📥 Importar deliveries</button>
-        <button id="btnAddNotas" title="Incluir notas aprovadas, pendentes da pasta ou pela chave de acesso">➕ Adicionar notas</button>
-        <button id="btnAddLinha" title="Linha em branco, digitada à mão">+ Linha</button>
-        <button id="btnRecalcFrete" title="Recalcula o frete com as tabelas atuais">↻ Recalcular frete</button>
-      </div>
-    </div>
-
-    <div class="painel painel-conf" id="painelConf" hidden>
-      <div class="barra" style="margin:0">
-        <label class="suave" for="bipChave">Bipe a chave de acesso</label>
-        <input type="text" id="bipChave" inputmode="numeric" autocomplete="off" placeholder="44 dígitos do código de barras da DANFE">
-        <span class="conf-status" id="confStatus"></span>
-        <span class="espaco"></span>
-        <button id="btnZerarConf" title="Desmarca todas as notas conferidas deste romaneio">Zerar conferência</button>
-        <button id="btnFecharConf">Encerrar conferência</button>
-      </div>
-      <p class="suave" style="margin:8px 0 0">Verde = conferida. Vermelho = ainda não bipada. A conferência fica guardada neste computador até ser zerada.</p>
-    </div>
-
-    <div class="aviso aviso-dup" id="avisoDelRom" hidden></div>
-    <table class="editor">
-      <thead><tr>
-        <th style="width:40px">#</th><th style="width:130px">NOTA FISCAL</th><th style="width:190px">DELIVERY</th>
-        <th style="width:120px" class="num">QTDE VOLUME</th><th>OBS</th><th style="width:40px"></th>
-      </tr></thead>
-      <tbody id="corpoEditor"></tbody>
-      <tfoot><tr>
-        <td colspan="3" id="resumoEditor" class="suave"></td>
-        <td class="num"><strong id="totalVol">0</strong></td>
-        <td colspan="2"></td>
-      </tr></tfoot>
-    </table>
-
-    <p class="suave" style="margin:12px 0 0">A data e os volumes vêm automáticos; ao alterar, o programa pede confirmação.</p>
-    <div class="linha" style="margin-top:10px;justify-content:flex-end">
-      <button class="perigo" id="btnExcluirRom">Excluir</button>
-      <span class="grupo-botoes" title="Relatório de frete deste romaneio (valores e composição por CT-e)">
-        <span class="suave">Relatório de frete:</span>
-        <button id="btnFretePdf">💲 PDF</button><button id="btnFreteXlsx">💲 Excel</button>
-      </span>
-      <span class="grupo-botoes" title="Romaneio para a transportadora">
-        <span class="suave">Romaneio:</span>
-        <button id="btnPdf">⬇ PDF</button><button id="btnXlsx">⬇ Excel</button>
-      </span>
-      <button class="primario" id="btnSalvarRom">Salvar</button>
-    </div>
-  </section>
-  <!-- Frete: tabelas de frete por emitente -->
-  <section id="telaFrete" hidden>
-    <div class="topo">
-      <button id="btnVoltarFrete">← Filiais</button>
-      <h2 id="tituloFrete">Tabelas de frete</h2>
-      <span class="espaco" style="flex:1"></span>
-      <span id="botoesListaFrete" class="linha">
-        <button id="btnAuditoria" title="Confere os CT-e da fatura da transportadora contra a tabela cadastrada">🔍 Auditoria de CT-e</button>
-        <button id="btnRelFrete" title="Frete por período, por romaneio, destino e taxa">📈 Relatório por período</button>
+      <button id="btnVoltarFrete" hidden>← Auditorias</button>
+      <h2 id="tituloFrete">Auditoria de CT-e</h2>
+        <span id="botoesListaFrete" class="linha" hidden>
         <button id="btnModeloSM" title="Cria a tabela da Expresso São Miguel (origem Maringá) com os valores enviados">+ Modelo São Miguel</button>
         <button class="primario" id="btnNovaTabela">+ Nova tabela</button>
       </span>
     </div>
 
-    <div id="freteRel" hidden>
-      <div class="barra">
-        <label class="suave" for="relInicio">De</label>
-        <input type="date" id="relInicio" class="campo-data">
-        <label class="suave" for="relFim">até</label>
-        <input type="date" id="relFim" class="campo-data">
-        <label class="suave" for="relFilial" style="margin-left:8px">Filial</label>
-        <select id="relFilial" style="width:auto"><option value="">Todas</option></select>
-        <label class="suave" for="relTransp" style="margin-left:8px">Transportadora</label>
-        <select id="relTransp" style="width:auto"><option value="*">Todas</option></select>
-        <span class="espaco"></span>
-        <button id="btnRelPdf">⬇ PDF</button>
-        <button id="btnRelXlsx">⬇ Excel</button>
-      </div>
-      <p class="suave" style="margin:0 0 12px">Romaneios pela data do romaneio. Peso, valor das NFs e indicadores consideram só os CT-e com frete calculado.
-        <span id="relRetencao"></span></p>
-      <div class="kpis" id="relKpis"></div>
-      <div id="relPendentes"></div>
-      <div class="painel">
-        <h3 class="sub">Por romaneio</h3>
-        <table><thead><tr><th>Nº</th><th>Data</th><th>Filial</th><th class="num">CT-e</th><th class="num">Notas</th>
-          <th class="num">Peso kg</th><th class="num">Valor NFs</th><th class="num">Frete total</th><th class="num">% NF</th><th class="num">R$/kg</th></tr></thead>
-          <tbody id="relRomaneios"></tbody></table>
-      </div>
-      <div class="painel">
-        <h3 class="sub">Por destino</h3>
-        <table><thead><tr><th>UF</th><th>Destino na tabela</th><th class="num">CT-e</th><th class="num">Peso kg</th><th class="num">Valor NFs</th>
-          <th class="num">Frete total</th><th class="num">% NF</th><th class="num">R$/kg</th><th class="num">Média por CT-e</th></tr></thead>
-          <tbody id="relDestinos"></tbody></table>
-      </div>
-      <div class="painel">
-        <h3 class="sub">Composição do frete</h3>
-        <div id="relComposicao"></div>
-      </div>
-    </div>
-
-    <div id="freteAud" hidden>
+    <div id="freteAud">
       <div id="audLista">
         <div class="painel">
           <h3 class="sub">Nova auditoria</h3>
           <p class="suave" style="margin:0 0 10px">Envie os XMLs dos CT-e da fatura (arquivos .xml soltos ou um .zip). Cada CT-e é recalculado pela tabela
-            do remetente (CNPJ emitente das notas) vigente na data de emissão do CT-e. CT-e do mesmo dia, mesmo destinatário e mesmo endereço
+            vigente na data de emissão, conforme o fluxo e os CNPJs cadastrados. CT-e do mesmo dia, mesmo destinatário e mesmo endereço
             de entrega são apontados como "deveriam ser um só". XMLs que não são CT-e são ignorados.</p>
           <div class="envio">
             <label>Nome (ex.: fatura e transportadora)<input type="text" id="audNome" placeholder="Fatura 12345 · São Miguel"></label>
@@ -1092,14 +353,14 @@
       </div>
     </div>
 
-    <div id="freteLista">
+    <div id="freteLista" hidden>
       <table>
         <thead><tr><th>Tabela</th><th>CNPJs da empresa</th><th>Vigência</th><th class="num">Destinos</th><th class="num">Taxas</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead>
         <tbody id="corpoTabelasFrete"></tbody>
       </table>
-      <p class="suave">O frete de cada CT-e do romaneio usa a tabela (fluxo normal) do CNPJ emitente das notas vigente na data do romaneio;
-        tabela sem CNPJ vale para todos, mas a que tem o CNPJ informado tem preferência.
-        Mudou a tabela? Abra o romaneio e clique em "↻ Recalcular frete".</p>
+      <p class="suave">A auditoria usa a tabela vigente na data de emissão do CT-e. O fluxo da tabela define se o CNPJ da empresa
+        deve corresponder ao remetente ou ao destinatário/recebedor. Tabelas com CNPJs específicos têm prioridade.
+        Depois de alterar uma tabela, abra a auditoria e use “Reprocessar” para atualizar o cálculo.</p>
     </div>
 
     <div id="freteEditor" hidden>
@@ -1120,7 +381,7 @@
             <small id="ftAjudaNf">Em branco, a tabela vale para qualquer emitente de NF.</small></label>
           <label>CNPJ raiz da transportadora: emitente do CT-e
             <textarea id="ftCnpjsCte" rows="3" placeholder="Um por linha: CNPJ ou raiz (8 primeiros dígitos)&#10;Vale para todas as filiais da transportadora&#10;Em branco = qualquer transportadora"></textarea>
-            <small>Usado na auditoria. Em branco, vale para qualquer transportadora. O romaneio não filtra por este campo.</small></label>
+            <small>Em branco, vale para qualquer transportadora.</small></label>
         </div>
         <fieldset class="fluxo-tabela" id="ftFluxo">
           <legend>A tabela vale quando os CNPJs da empresa são:</legend>
@@ -1128,7 +389,7 @@
             <span><strong>Emitente</strong> da NF / remetente do CT-e <span class="suave">— frete de saída. Calcula pelo destino do CT-e.</span></span></label>
           <label><input type="radio" name="ftFluxo" value="destinatario">
             <span><strong>Destinatário</strong> ou recebedor do CT-e <span class="suave">— frete de entrada. Calcula pela origem do CT-e
-              (o "destino" da tabela é de onde a carga sai) e a T-CPF olha o remetente. Só na auditoria.</span></span></label>
+              (o "destino" da tabela é de onde a carga sai) e a T-CPF olha o remetente.</span></span></label>
           <label><input type="radio" name="ftFluxo" value="ambos">
             <span><strong>Ambos</strong> <span class="suave">— serve para saída e entrada. Se a empresa for o remetente, calcula como saída;
               se for o destinatário/recebedor, como entrada. Com a lista em branco, calcula como saída.</span></span></label>
@@ -1178,7 +439,7 @@
             <li><strong>A cada N kg / N R$:</strong> R$ × quantidade de frações (ex.: pedágio a cada 100 kg ou fração: 250 kg = 3 frações).</li>
             <li><strong>Faixas de peso:</strong> em "faixas" escreva <code>10:25,00 30:35,00 50:0,90/kg</code> (até 10 kg R$ 25; até 30 kg R$ 35; até 50 kg R$ 0,90 por kg). O "valor" é o R$/kg cobrado acima da última faixa.</li>
             <li><strong>% sobre o frete:</strong> calculada por último, sobre a soma das outras taxas (ex.: TDE 20%).</li>
-            <li><strong>Condição:</strong> "Destinatário CPF" entra sozinha quando o destinatário é pessoa física; "Cidade numa lista" só para as cidades da lista; "Só quando marcada" entra quando alguém marcar no CT-e do romaneio. No romaneio dá para desligar uma taxa condicional (ex.: cliente retira → sem T-CPF).</li>
+            <li><strong>Condição:</strong> "Destinatário CPF" entra sozinha quando o destinatário é pessoa física; "Na lista" depende das cidades ou documentos cadastrados; "Só quando marcada" fica inativa no cálculo automático da auditoria.</li>
             <li><strong>Mín / Máx:</strong> limites da taxa no CT-e (ex.: GRIS 0,17% com mínimo R$ 3,79).</li>
           </ul>
         </details>
@@ -1210,8 +471,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const estado = { filial: null, notas: [], selecionadas: new Set(), temDestino: false,
-                 aba: 'pendentes', removidas: [], selRem: new Set() };
+const estado = {};
 
 // ---------- utilitários ----------
 async function api(url, dados) {
@@ -1227,7 +487,6 @@ async function api(url, dados) {
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const moeda = v => v === '' || v == null ? '' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const data = v => v ? v.slice(0, 10).split('-').reverse().join('/') : '';
 
 let timerToast;
@@ -1241,1589 +500,12 @@ function avisar(msg, erro = false) {
   clearTimeout(timerToast);
   timerToast = setTimeout(() => t.className = '', erro ? 6000 : 3500);
 }
-
-// ---------- configuração ----------
-async function preencherConfig() {
-  const c = await api('/api/config');
-  const b = c.banco || {};
-  $('infoBanco').innerHTML = `<div><strong>${esc(b.caminho)}</strong></div>
-    <div>Computador <strong>${esc(b.computador)}</strong> · regra: ${esc(b.regra)}` +
-      (b.filiais && b.filiais.length ? ` · filial: ${esc(b.filiais.join(', '))}` : '') + `</div>
-    <div>Para mudar, edite <code>${esc(b.ini)}</code> (um bloco por computador) e reabra o programa.</div>` +
-    (b.copiado_de ? `<div>Este banco foi criado a partir de <code>${esc(b.copiado_de)}</code>.</div>` : '') +
-    (b.erro ? `<div class="aviso" style="margin:6px 0 0">${esc(b.erro)}</div>` : '') +
-    (b.aviso_onedrive ? '<div class="aviso aviso-bloqueio" style="margin:6px 0 0"><strong>Atenção:</strong> o banco está numa pasta do ' +
-      'OneDrive/SharePoint ou ao lado do programa. Isso gera cópias de conflito (etiquetas-NOMEDOPC.db). Use uma pasta local.</div>' : '');
-  $('diasHist').value = c.dias_historico;
-}
-
-$('btnConfig').onclick = async () => {
-  const cfg = $('config');
-  cfg.hidden = !cfg.hidden;
-  if (!cfg.hidden) await preencherConfig();
-};
-
-$('btnSalvarConfig').onclick = async () => {
-  try {
-    await api('/api/config', { dias_historico: $('diasHist').value });
-    $('config').hidden = true;
-    avisar('Configurações salvas.');
-    mostrarFiliais();
-  } catch (e) { avisar(e.message, true); }
-};
-
-// ---------- dashboard ----------
 const fmtInt = n => Number(n || 0).toLocaleString('pt-BR');
-const fmtPct = (parte, total) => total ? (100 * parte / total).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '–';
-
-// ---------- navegação entre telas ----------
-const TELAS = ['telaFiliais', 'telaNotas', 'telaDash', 'telaRom', 'telaEditor', 'telaFrete'];
-function telaAtual() { return TELAS.find(t => !$(t).hidden); }
-
-// troca de tela; se o romaneio aberto tem alterações não salvas, pergunta antes
-function mostrarTela(alvo) {
-  if (telaAtual() === 'telaEditor' && alvo !== 'telaEditor' && estado.romSujo &&
-      !confirm('O romaneio tem alterações não salvas. Sair sem salvar?')) return false;
-  if (alvo !== 'telaEditor') estado.romSujo = false;
-  TELAS.forEach(t => $(t).hidden = t !== alvo);
-  if (alvo !== 'telaNotas') estado.filial = null;
-  return true;
-}
-
-async function mostrarDash() {
-  if (!mostrarTela('telaDash')) return;
-  carregarDash();
-}
-
-async function carregarDash() {
-  try {
-    const filialSel = $('dashFilial').value;
-    if (!$('dashInicio').value && !$('dashFim').value) aplicarAtalhoDash();
-    const transpSel = $('dashTransp').value || '*';
-    const d = await api(`/api/dashboard?inicio=${$('dashInicio').value}&fim=${$('dashFim').value}&filial=${encodeURIComponent(filialSel)}` +
-                        `&transp=${encodeURIComponent(transpSel)}`);
-    $('dashTransp').innerHTML = '<option value="*">Todas</option>' +
-      d.transportadoras.map(t => `<option value="${esc(t.chave)}">${esc(t.nome)}</option>`).join('');
-    $('dashTransp').value = d.transportadoras.some(t => t.chave === transpSel) ? transpSel : '*';
-    $('dashInicio').value = d.inicio;
-    $('dashFim').value = d.fim;
-
-    $('dashFilial').innerHTML = '<option value="">Todas</option>' +
-      d.filiais.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
-    $('dashFilial').value = d.filiais.includes(filialSel) ? filialSel : '';
-
-    $('dashRetencao').textContent = d.dias_historico
-      ? `Histórico guardado: ${d.dias_historico} dias` + (d.mais_antigo ? ` (desde ${data(d.mais_antigo)})` : '')
-      : 'Histórico guardado: sem limite';
-
-    $('kAprov').textContent = fmtInt(d.aprovadas);
-    $('kRem').textContent = fmtInt(d.removidas);
-    $('kTaxa').textContent = fmtPct(d.removidas, d.aprovadas + d.removidas);
-    $('kRest').textContent = fmtInt(d.restauradas);
-
-    const max = Math.max(1, ...d.por_motivo.map(m => m.qtd));
-    const total = d.por_motivo.reduce((s, m) => s + m.qtd, 0);
-    $('semDados').hidden = d.por_motivo.length > 0;
-    $('barras').innerHTML = d.por_motivo.map(m => `
-      <div class="barra-motivo" title="${esc(m.motivo)}: ${fmtInt(m.qtd)} nota(s), ${fmtPct(m.qtd, total)} das remoções">
-        <span class="nome">${esc(m.motivo)}</span>
-        <div class="trilho"><div class="valor-barra" style="width:${(100 * m.qtd / max).toFixed(1)}%"></div></div>
-        <span class="qtd">${fmtInt(m.qtd)}<small>${fmtPct(m.qtd, total)}</small></span>
-      </div>`).join('');
-
-    $('corpoDashFilial').innerHTML = d.por_filial.length ? d.por_filial.map(f => `
-      <tr style="cursor:default">
-        <td><strong>${esc(f.filial)}</strong></td>
-        <td class="num">${fmtInt(f.aprovadas)}</td>
-        <td class="num">${fmtInt(f.removidas)}</td>
-        <td class="num">${fmtPct(f.removidas, f.aprovadas + f.removidas)}</td>
-        <td class="num">${fmtInt(f.restauradas)}</td>
-      </tr>`).join('')
-      : '<tr><td colspan="5" class="suave">Nenhuma ação no período.</td></tr>';
-  } catch (e) { avisar(e.message, true); }
-}
-
-$('btnDash').onclick = mostrarDash;
-$('btnVoltarDash').onclick = mostrarFiliais;
-// atalhos do período: preenchem as datas; mexer nas datas vira "Personalizado"
-function aplicarAtalhoDash() {
-  const dias = Number($('dashDias').value);
-  if (!dias) return;
-  $('dashInicio').value = somarDias(hoje(), -dias);
-  $('dashFim').value = hoje();
-}
-$('dashDias').onchange = () => { if ($('dashDias').value) { aplicarAtalhoDash(); carregarDash(); } };
-['dashInicio', 'dashFim'].forEach(id => $(id).onchange = () => { $('dashDias').value = ''; carregarDash(); });
-$('dashFilial').onchange = carregarDash;
-$('dashTransp').onchange = carregarDash;
-
-// ---------- tela de filiais ----------
-async function mostrarFiliais() {
-  if (!mostrarTela('telaFiliais')) return;
-  try {
-    const { filiais, restrito_a, ocultas, computador, banco, banco_no_onedrive } = await api('/api/filiais');
-    const restricao = restrito_a && restrito_a.length
-      ? `<p class="suave" style="grid-column:1/-1;margin:0">Computador ${esc(computador)}: mostrando só ${esc(restrito_a.join(', '))}` +
-        ` (definido no bancos.ini)${ocultas ? ` · ${ocultas} outra(s) filial(is) oculta(s)` : ''}.</p>` : '';
-    const avisoBanco = banco_no_onedrive ? `<p class="aviso aviso-bloqueio" style="grid-column:1/-1;margin:0"><strong>Atenção:</strong> ` +
-      `o banco deste computador (${esc(banco)}) está numa pasta do OneDrive/SharePoint ou ao lado do programa. Isso gera ` +
-      'cópias de conflito (etiquetas-NOMEDOPC.db). Indique uma pasta local no bancos.ini (veja Configurações).</p>' : '';
-    $('grade').innerHTML = avisoBanco + restricao + (filiais.length ? filiais.map(f => `
-      <button class="filial ${f.bloqueadas.length ? 'com-alerta' : ''}" data-nome="${esc(f.nome)}">
-        <strong>${esc(f.nome)}</strong>
-        <span class="badge ${f.pendentes ? '' : 'zero'}">${f.pendentes} pendente${f.pendentes === 1 ? '' : 's'}</span>
-        ${f.bloqueadas.length ? `<span class="badge badge-alerta">⚠ ${f.bloqueadas.length} p/ cidade não atendida</span>` : ''}
-        ${f.erro ? `<small class="alerta">${esc(f.erro)}</small>`
-          : f.destino ? `<small>Destino: ${esc(f.destino)}</small>`
-          : `<small class="alerta">Destino não definido</small>`}
-        <small class="suave" title="Pasta de origem">📁 ${esc(f.origem)}</small>
-      </button>`).join('')
-      : (restricao ? `<p class="suave">Nenhuma filial com o nome configurado para este computador no bancos.ini. Confira o nome ` +
-          'da filial ou inclua-a com "+ Incluir filial".</p>'
-                   : '<p class="suave">Nenhuma filial cadastrada. Clique em "+ Incluir filial" e informe a pasta de origem.</p>'));
-    document.querySelectorAll('.filial').forEach(b => b.onclick = () => abrirFilial(b.dataset.nome));
-    alertarNovas(filiais.flatMap(f => f.bloqueadas.map(a => f.nome + '/' + a)));
-  } catch (e) {
-    $('grade').innerHTML = `<p class="suave">${esc(e.message)}</p>`;
-  }
-}
-
-// ---------- incluir filial (nome e pasta de origem do usuário) ----------
-$('btnNovaFilial').onclick = () => {
-  ['novaPastaPai', 'novaOrigem', 'novoDestino', 'novaRemovidas', 'novoNomeFilial'].forEach(id => $(id).value = '');
-  $('novoNomeFilial').dataset.editado = '';
-  $('dlgFiliais').showModal();
-  $('novaPastaPai').focus();
-};
-$('btnFecharFiliais').onclick = () => $('dlgFiliais').close();
-// sugere o nome da filial a partir do nome da pasta (o usuário pode trocar)
-$('novaOrigem').oninput = () => {
-  const ultimo = $('novaOrigem').value.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || '';
-  if (!$('novoNomeFilial').dataset.editado) $('novoNomeFilial').value = ultimo;
-};
-$('novoNomeFilial').oninput = () => $('novoNomeFilial').dataset.editado = $('novoNomeFilial').value ? '1' : '';
-$('formFilial').onsubmit = async e => {
-  e.preventDefault();
-  try {
-    const r = await api('/api/filial/incluir', {
-      nome: $('novoNomeFilial').value, pasta_pai: $('novaPastaPai').value, origem: $('novaOrigem').value,
-      destino: $('novoDestino').value, removidas: $('novaRemovidas').value });
-    avisar(`Filial ${r.nome} incluída.`);
-    $('novoNomeFilial').dataset.editado = '';
-    $('dlgFiliais').close();
-    mostrarFiliais();
-  } catch (e) { avisar(e.message, true); }
-};
-
-// ---------- tela de notas ----------
-function abrirFilial(nome) {
-  if (!mostrarTela('telaNotas')) return;
-  estado.filial = nome;
-  estado.selecionadas.clear();
-  estado.selRem.clear();
-  trocarAba('pendentes');
-  $('tituloFilial').textContent = 'Filial ' + nome;
-  carregarNotas(true);
-}
-
-async function carregarNotas(preencherPastas = false) {
-  if (!estado.filial) return;
-  try {
-    const r = await api('/api/notas?filial=' + encodeURIComponent(estado.filial));
-    estado.notas = r.notas;
-    estado.grupos = r.grupos;
-    estado.destinoFilial = r.filial.destino || '';
-    // mantém só as seleções de notas que ainda existem
-    const existentes = new Set(r.notas.map(n => n.arquivo));
-    estado.selecionadas.forEach(a => { if (!existentes.has(a)) estado.selecionadas.delete(a); });
-
-    if (preencherPastas) {
-      $('pastaPaiFilial').value = r.filial.pasta_pai || '';
-      $('origem').value = r.filial.origem;
-      $('destino').value = r.filial.destino || '';
-      $('removidas').value = r.filial.removidas || '';
-      $('removidas').placeholder = 'Padrão: ' + r.filial.removidas_efetiva;
-      $('semImpressao').value = r.filial.sem_impressao || '';
-      $('semImpressao').placeholder = 'Padrão: ' + r.filial.sem_impressao_efetiva + ' (criada quando precisar)';
-      $('painelPastas').open = false;
-    }
-    $('infoSemImpressao').textContent = `${r.qtd_sem_impressao} XML(s) em aprovadas sem impressão.`;
-    $('btnLimparSemImp').disabled = !r.qtd_sem_impressao;
-    $('lidoEm').textContent = 'Atualizado às ' + r.lido_em;
-    $('qtdPendentes').textContent = r.notas.length;
-    $('qtdPendentes').className = 'badge' + (r.notas.length ? '' : ' zero');
-    $('qtdRemovidas').textContent = r.qtd_removidas;
-    $('qtdRemovidas').className = 'badge' + (r.qtd_removidas ? '' : ' zero');
-    desenharNotas();
-    alertarNovas(r.notas.filter(n => n.bloqueada).map(n => estado.filial + '/' + n.arquivo));
-    if (estado.aba === 'removidas') carregarRemovidas();
-    carregarHistorico();
-  } catch (e) { avisar(e.message, true); }
-}
-
-// ---------- notas com a mesma delivery ----------
-const chaveDel = v => String(v || '').trim();
-// {delivery: [notas]} só das deliveries que aparecem em mais de uma nota da lista
-function deliveriesRepetidas(lista, del = n => n.delivery) {
-  const m = new Map();
-  lista.forEach(n => { const d = chaveDel(del(n)); if (d) { if (!m.has(d)) m.set(d, []); m.get(d).push(n); } });
-  return new Map([...m].filter(([, v]) => v.length > 1));
-}
-// mesma ordem da lista, mas as notas com a mesma delivery ficam lado a lado (na posição da primeira)
-function juntarPorDelivery(lista, del = n => n.delivery) {
-  const porDel = new Map();
-  lista.forEach(n => { const d = chaveDel(del(n)); if (d) { if (!porDel.has(d)) porDel.set(d, []); porDel.get(d).push(n); } });
-  const saida = [], vistos = new Set();
-  lista.forEach(n => {
-    if (vistos.has(n)) return;
-    const d = chaveDel(del(n));
-    (d ? porDel.get(d) : [n]).forEach(x => { vistos.add(x); saida.push(x); });
-  });
-  return saida;
-}
-// classes da linha: dup-del (faz parte de um grupo) e dup-ini (primeira do grupo, com linha em cima)
-function classeDup(n, lista, rep, del = n => n.delivery) {
-  const d = chaveDel(del(n));
-  if (!rep.has(d)) return '';
-  const i = lista.indexOf(n);
-  return 'dup-del' + (i === 0 || chaveDel(del(lista[i - 1])) !== d ? ' dup-ini' : '');
-}
-const tagDup = (n, rep, del = n => n.delivery) => {
-  const g = rep.get(chaveDel(del(n)));
-  return g ? ` <span class="tag tag-dup" title="Notas com esta delivery: ${esc(g.map(x => 'NF ' + (x.numero || x.nf)).join(', '))}">mesma delivery: ${g.length} notas</span>` : '';
-};
-// aviso das listas de seleção (novo romaneio e adicionar notas)
-function avisoDupSelecao(el, rep) {
-  el.hidden = rep.size === 0;
-  el.innerHTML = rep.size ? `<strong>⚠ ${rep.size} delivery${rep.size === 1 ? '' : 's'} com mais de uma nota</strong> ` +
-    `(${[...rep].map(([d, ns]) => `${esc(d)}: NF ${ns.map(x => esc(x.nf)).join(', ')}`).join(' · ')}). ` +
-    'Elas estão juntas na lista: deixe marcada só a nota certa.' : '';
-}
-// confirmação quando a seleção leva mais de uma nota da mesma delivery
-function confirmaDupSelecionadas(notas) {
-  const rep = deliveriesRepetidas(notas);
-  return !rep.size || confirm(`Notas selecionadas com a mesma delivery:\n\n` +
-    [...rep].map(([d, ns]) => `Delivery ${d}: NF ${ns.map(x => x.nf || x.numero).join(', ')}`).join('\n') + '\n\nContinuar mesmo assim?');
-}
-
-// raiz do CNPJ formatada (00.000.000)
 const fmtRaiz = r => /^\d{8}$/.test(r || '') ? `${r.slice(0, 2)}.${r.slice(2, 5)}.${r.slice(5, 8)}` : '';
-estado.fechados = new Set();  // acordeões fechados (por transportadora)
-const NOMES_GRUPO_JS = { '': 'Sem transportadora', CPF: 'Transportador pessoa física (CPF)' };
-async function carregarTransps() {
-  const { transportadoras } = await api('/api/transportadoras');
-  estado.transps = transportadoras;
-  return transportadoras;
-}
-const nomeTransp = chave => chave == null ? 'não registrada'
-  : chave in NOMES_GRUPO_JS ? NOMES_GRUPO_JS[chave]
-  : ((estado.transps || []).find(t => t.raiz === chave) || {}).nome || chave;
-// opções de select: cadastro + "Sem transportadora" e "CPF"
-const opcoesTransp = () => (estado.transps || []).map(t =>
-    `<option value="${esc(t.raiz)}">${esc(t.nome)}${t.legado ? ' (provisória: informe o CNPJ em Transportadoras)' : ' · ' + fmtRaiz(t.raiz)}</option>`).join('') +
-  Object.entries(NOMES_GRUPO_JS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-
-function linhaNota(n, lista = [], rep = new Map()) {
-  const sel = estado.selecionadas.has(n.arquivo);
-  const oculta = estado.fechados.has(n.transp || '') ? 'oculta' : '';
-  if (n.erro) return `
-    <tr class="invalida ${sel ? 'sel' : ''} ${oculta}" data-arquivo="${esc(n.arquivo)}">
-      <td><input type="checkbox" ${sel ? 'checked' : ''}></td>
-      <td colspan="8">${esc(n.arquivo)} — ${esc(n.erro)}</td>
-    </tr>`;
-  const motivo = n.bloqueio === 'global' ? 'não atendida (global)' : 'não atendida pela transportadora';
-  return `
-    <tr class="${sel ? 'sel' : ''} ${n.bloqueada ? 'bloqueada' : ''} ${n.devolucao ? 'devolucao' : ''} ${classeDup(n, lista, rep)} ${oculta}" data-arquivo="${esc(n.arquivo)}" title="Chave ${esc(n.chave)}">
-      <td><input type="checkbox" ${sel ? 'checked' : ''}></td>
-      <td><strong>${esc(n.numero)}</strong>${tagDevolucao(n)}</td>
-      <td>${esc(n.serie)}</td>
-      <td>${esc(dataEmissao(n.emissao))}</td>
-      <td>${esc(n.destinatario)}${n.devolucao && n.natureza ? `<span class="natureza">${esc(n.natureza)}</span>` : ''}</td>
-      <td>${esc(n.cidade)}${n.uf ? ' / ' + esc(n.uf) : ''}
-        ${n.bloqueada ? `<br><span class="tag tag-alerta">⚠ ${motivo}</span>` : ''}</td>
-      <td>${n.delivery ? esc(n.delivery) : '<span class="suave">—</span>'}${tagDup(n, rep)}</td>
-      <td class="num">${esc(moeda(n.valor))}</td>
-      <td class="num">${esc(n.volumes)}</td>
-    </tr>`;
-}
-
-function cabecalhoTransp(g, notas) {
-  const fechado = estado.fechados.has(g.chave);
-  const n = notas.length, sel = notas.filter(x => estado.selecionadas.has(x.arquivo));
-  const vol = notas.reduce((s, x) => s + (Number(x.volumes) || 0), 0);
-  const volSel = sel.reduce((s, x) => s + (Number(x.volumes) || 0), 0);
-  const todas = n > 0 && sel.length === n;
-  const para = g.imprimir
-    ? `<input class="destino-transp" data-destino value="${esc(g.destino)}" placeholder="${esc(estado.destinoFilial ? 'Destino da filial: ' + estado.destinoFilial : 'Informe a pasta de destino')}" title="Pasta de destino desta transportadora nesta filial (vazio = destino da filial)">`
-    : '<span class="suave para-onde">→ ao aprovar vai para <strong>_Aprovadas_sem_impressão</strong></span>';
-  return `<tr class="cab-transp ${g.imprimir ? 'imprime' : ''}" data-grupo="${esc(g.chave)}"><td colspan="9"><div class="cab-transp-linha">
-      <span class="seta">${fechado ? '▸' : '▾'}</span>
-      <input type="checkbox" data-todas ${todas ? 'checked' : ''} title="Selecionar todas desta transportadora">
-      <strong>${esc(g.nome)}</strong>${g.raiz ? `<span class="suave">${fmtRaiz(g.raiz)}</span>` : ''}
-      <span class="tag">${fmtInt(n)} nota${n === 1 ? '' : 's'} · ${fmtInt(vol)} vol</span>
-      ${sel.length ? `<span class="tag ok">${sel.length} selecionada${sel.length === 1 ? '' : 's'} · ${fmtInt(volSel)} vol</span>` : ''}
-      <label class="flag-imp" title="Marque quando a transportadora disponibiliza impressora de etiqueta nesta filial"><input type="checkbox" data-imprimir ${g.imprimir ? 'checked' : ''}> Ao aprovar mandar para pasta destino</label>
-      ${para}
-    </div></td></tr>`;
-}
-
-function desenharNotas() {
-  const notas = estado.notas;
-  $('vazio').hidden = notas.length > 0;
-  const bloqueadas = notas.filter(n => n.bloqueada);
-  $('avisoBloqueio').hidden = bloqueadas.length === 0;
-  $('avisoBloqueio').innerHTML = `<strong>⚠ ${bloqueadas.length} nota${bloqueadas.length === 1 ? '' : 's'} para cidade não atendida nesta filial:</strong> ` +
-    bloqueadas.map(n => `NF ${esc(n.numero)} (${esc(n.cidade)}/${esc(n.uf)})`).join(', ') +
-    '. Confira antes de aprovar.';
-  // um acordeão por transportadora (XML com erro de leitura fica num grupo à parte, no fim)
-  const grupos = estado.grupos || [];
-  const rep = deliveriesRepetidas(notas.filter(n => !n.erro));
-  const html = grupos.map(g => {
-    const doGrupo = juntarPorDelivery(notas.filter(n => !n.erro && (n.transp || '') === g.chave));
-    return cabecalhoTransp(g, doGrupo) + doGrupo.map(n => linhaNota(n, doGrupo, rep)).join('');
-  });
-  desenharAvisoDelPend(rep);
-  const comErro = notas.filter(n => n.erro);
-  if (comErro.length) html.push(`<tr class="cab-transp"><td colspan="9"><strong>XML com erro de leitura</strong></td></tr>` +
-                                comErro.map(linhaNota).join(''));
-  $('corpoNotas').innerHTML = html.join('');
-  // destino faltando para uma transportadora marcada para impressão
-  const semDestino = grupos.filter(g => g.imprimir && !g.destino && !estado.destinoFilial);
-  $('avisoDestino').hidden = semDestino.length === 0;
-  $('avisoDestino').innerHTML = `Informe a <strong>pasta de destino</strong> de ${semDestino.map(g => esc(g.nome)).join(', ')} ` +
-    '(no cabeçalho da transportadora) ou o destino da filial (em "Pastas desta filial") para poder aprovar.';
-
-  document.querySelectorAll('#corpoNotas tr[data-arquivo]').forEach(tr => tr.onclick = () => {
-    const a = tr.dataset.arquivo;
-    estado.selecionadas.has(a) ? estado.selecionadas.delete(a) : estado.selecionadas.add(a);
-    desenharNotas();
-  });
-  document.querySelectorAll('#corpoNotas tr.cab-transp[data-grupo]').forEach(tr => {
-    const chave = tr.dataset.grupo, g = grupos.find(x => x.chave === chave);
-    const doGrupo = notas.filter(n => !n.erro && (n.transp || '') === chave);
-    tr.onclick = e => {
-      if (e.target.closest('input, label')) return;
-      estado.fechados.has(chave) ? estado.fechados.delete(chave) : estado.fechados.add(chave);
-      desenharNotas();
-    };
-    tr.querySelector('[data-todas]').onchange = e => {
-      doGrupo.forEach(n => e.target.checked ? estado.selecionadas.add(n.arquivo) : estado.selecionadas.delete(n.arquivo));
-      desenharNotas();
-    };
-    tr.querySelector('[data-imprimir]').onchange = e => salvarConfigTransp(g, { imprimir: e.target.checked });
-    const dest = tr.querySelector('[data-destino]');
-    if (dest) dest.onchange = () => salvarConfigTransp(g, { destino: dest.value.trim() });
-  });
-  atualizarBotoes();
-}
-
-// aviso das deliveries repetidas nas pendentes, com "Eliminar" (remove a nota: vai para Removidas)
-function desenharAvisoDelPend(rep) {
-  const el = $('avisoDelPend');
-  el.hidden = rep.size === 0;
-  el.innerHTML = rep.size ? `<strong>⚠ ${rep.size} delivery${rep.size === 1 ? '' : 's'} com mais de uma nota pendente.</strong> ` +
-    'Elas estão juntas na lista (barra laranja). Elimine a que não vale: ela vai para Removidas e pode ser restaurada.' +
-    [...rep].map(([d, ns]) => `<div class="grupo-dup"><strong>Delivery ${esc(d)}:</strong> ` + ns.map(n =>
-      `<span class="tag">NF ${esc(n.numero)} · ${esc(dataEmissao(n.emissao))} · ${esc(((estado.grupos || []).find(g => g.chave === (n.transp || '')) || {}).nome || nomeTransp(n.transp || ''))}</span>` +
-      `<button class="perigo" data-eliminar="${esc(n.arquivo)}">Eliminar NF ${esc(n.numero)}</button>`).join(' ') + '</div>').join('') : '';
-  el.querySelectorAll('[data-eliminar]').forEach(b => b.onclick = () => abrirRemover([b.dataset.eliminar]));
-}
-
-// flag "Ao aprovar mandar para pasta destino" e destino da transportadora nesta filial (fica gravado)
-async function salvarConfigTransp(g, mudanca) {
-  const novo = { imprimir: g.imprimir, destino: g.destino, ...mudanca };
-  try {
-    await api('/api/filial/transportadora', { filial: estado.filial, transportadora: g.chave, ...novo });
-    Object.assign(g, novo);
-    avisar(mudanca.imprimir === undefined ? 'Destino salvo.'
-      : novo.imprimir ? `${g.nome}: aprovadas vão para a pasta de destino (impressão).`
-                      : `${g.nome}: aprovadas vão para _Aprovadas_sem_impressão.`);
-  } catch (e) { avisar(e.message, true); }
-  desenharNotas();
-}
-
-function atualizarBotoes() {
-  const n = estado.selecionadas.size, total = estado.notas.length;
-  const notas = qtd => `${fmtInt(qtd)} nota${qtd === 1 ? '' : 's'}`;
-  const vols = lista => lista.reduce((s, x) => s + (Number(x.volumes) || 0), 0);
-  const volTotal = vols(estado.notas);
-  const volSel = vols(estado.notas.filter(x => estado.selecionadas.has(x.arquivo)));
-  $('contador').textContent = `${notas(total)} · ${fmtInt(volTotal)} volume${volTotal === 1 ? '' : 's'}` +
-    (n ? ` · selecionadas: ${notas(n)}, ${fmtInt(volSel)} volume${volSel === 1 ? '' : 's'}` : '');
-  $('rodapePend').hidden = total === 0;
-  $('totNotas').textContent = notas(total);
-  $('totVol').textContent = fmtInt(volTotal);
-  $('linhaSel').hidden = n === 0;
-  $('selNotas').textContent = notas(n);
-  $('selVol').textContent = fmtInt(volSel);
-  $('btnRemover').disabled = n === 0;
-  $('btnAprovar').disabled = n === 0;
-  $('todas').checked = total > 0 && n === total;
-  $('todas').indeterminate = n > 0 && n < total;
-}
-
-$('todas').onchange = e => {
-  estado.selecionadas = new Set(e.target.checked ? estado.notas.map(n => n.arquivo) : []);
-  desenharNotas();
-};
-
-function resumo(r, verbo) {
-  const linhas = [`${r.ok.length} nota${r.ok.length === 1 ? '' : 's'} ${verbo}.`];
-  if (r.ignorados.length) linhas.push(`${r.ignorados.length} já tinham sido tratadas por outro usuário.`);
-  if (r.erros.length) linhas.push('Erros:\n' + r.erros.join('\n'));
-  avisar(linhas.join('\n'), r.erros.length > 0);
-}
-
-$('btnAprovar').onclick = async () => {
-  const arquivos = [...estado.selecionadas];
-  if (!confirmaDupSelecionadas(estado.notas.filter(n => estado.selecionadas.has(n.arquivo)))) return;
-  const bloq = estado.notas.filter(n => n.bloqueada && estado.selecionadas.has(n.arquivo));
-  if (bloq.length) {
-    tocarAlerta();
-    if (!confirm(`ATENÇÃO: ${bloq.length} nota(s) selecionada(s) para cidade NÃO ATENDIDA pela transportadora nesta filial:\n\n` +
-                 bloq.map(n => `NF ${n.numero} – ${n.cidade}/${n.uf}`).join('\n') +
-                 `\n\nAprovar mesmo assim as ${arquivos.length} nota(s)?`)) return;
-  } else {
-    const imprime = new Set((estado.grupos || []).filter(g => g.imprimir).map(g => g.chave));
-    const sel = estado.notas.filter(n => estado.selecionadas.has(n.arquivo));
-    const comImp = sel.filter(n => imprime.has(n.transp || '')).length, semImp = sel.length - comImp;
-    if (!confirm(`Aprovar ${arquivos.length} nota(s)?\n\n` +
-                 (comImp ? `• ${comImp} para a pasta de destino (impressão da etiqueta)\n` : '') +
-                 (semImp ? `• ${semImp} para _Aprovadas_sem_impressão (transportadora sem impressora nesta filial)` : ''))) return;
-  }
-  try {
-    const r = await api('/api/aprovar', { filial: estado.filial, arquivos });
-    estado.selecionadas.clear();
-    resumo(r, (r.ok.length === 1 ? 'aprovada' : 'aprovadas') +
-              (r.sem_impressao ? ` (${r.sem_impressao} sem impressão)` : ''));
-  } catch (e) { avisar(e.message, true); }
-  carregarNotas();
-};
-
-// ---------- remover (janela com dropdown de motivos) ----------
-async function preencherDropdownMotivos() {
-  const { motivos } = await api('/api/motivos');
-  const sel = $('selMotivo'), anterior = sel.value;
-  sel.innerHTML = '<option value="">Selecione...</option>' +
-    motivos.map(m => `<option value="${m.id}">${esc(m.descricao)}</option>`).join('');
-  if (motivos.some(m => String(m.id) === anterior)) sel.value = anterior;
-  $('semMotivos').hidden = motivos.length > 0;
-  $('btnConfirmarRem').disabled = motivos.length === 0;
-}
-
-$('btnRemover').onclick = () => abrirRemover(null);
-async function abrirRemover(arquivos) {
-  estado.removerArquivos = arquivos;  // null = as selecionadas
-  const n = arquivos ? arquivos.length : estado.selecionadas.size;
-  $('tituloRemover').textContent = `Remover ${n} nota${n === 1 ? '' : 's'} da filial ${estado.filial}`;
-  $('selMotivo').value = '';
-  $('obsMotivo').value = '';
-  try { await preencherDropdownMotivos(); } catch (e) { return avisar(e.message, true); }
-  $('dlgRemover').showModal();
-  $('selMotivo').focus();
-}
-
-$('btnCancelarRem').onclick = () => { estado.removerArquivos = null; $('dlgRemover').close(); };
-$('lnkCadastrar').onclick = () => abrirMotivos();
-
-$('formRemover').onsubmit = async e => {
-  e.preventDefault();
-  if (!$('selMotivo').value) return avisar('Selecione o motivo da remoção.', true);
-  const especificas = !!estado.removerArquivos;
-  const arquivos = estado.removerArquivos || [...estado.selecionadas];
-  try {
-    const r = await api('/api/remover', {
-      filial: estado.filial, arquivos,
-      motivo_id: Number($('selMotivo').value), observacao: $('obsMotivo').value
-    });
-    $('dlgRemover').close();
-    if (especificas) arquivos.forEach(a => estado.selecionadas.delete(a));
-    else estado.selecionadas.clear();
-    estado.removerArquivos = null;
-    resumo(r, r.ok.length === 1 ? 'removida' : 'removidas');
-  } catch (err) { avisar(err.message, true); }
-  carregarNotas();
-};
-
-// ---------- cadastro de motivos ----------
-async function abrirMotivos() {
-  await carregarMotivos();
-  if (!$('dlgMotivos').open) $('dlgMotivos').showModal();
-  $('novoMotivo').focus();
-}
-
-async function carregarMotivos() {
-  try {
-    const { motivos } = await api('/api/motivos');
-    $('listaMotivos').innerHTML = motivos.length ? motivos.map(m => `
-      <li data-id="${m.id}">
-        <span>${esc(m.descricao)}</span>
-        <button type="button" data-acao="editar">Editar</button>
-        <button type="button" data-acao="excluir" class="perigo">Excluir</button>
-      </li>`).join('')
-      : '<li class="suave">Nenhum motivo cadastrado.</li>';
-    $('listaMotivos').querySelectorAll('li[data-id]').forEach(li => {
-      const id = Number(li.dataset.id), desc = li.querySelector('span').textContent;
-      li.querySelector('[data-acao=editar]').onclick = () => editarMotivo(li, id, desc);
-      li.querySelector('[data-acao=excluir]').onclick = () => excluirMotivo(id, desc);
-    });
-  } catch (e) { avisar(e.message, true); }
-}
-
-function editarMotivo(li, id, desc) {
-  li.innerHTML = `
-    <input type="text" maxlength="100" value="${esc(desc)}">
-    <button type="button" class="primario">Salvar</button>
-    <button type="button">Cancelar</button>`;
-  const [input, salvar, cancelar] = li.querySelectorAll('input, button');
-  input.focus(); input.select();
-  const gravar = async () => {
-    try {
-      await api('/api/motivos/editar', { id, descricao: input.value });
-      avisar('Motivo alterado.');
-      carregarMotivos();
-      if ($('dlgRemover').open) preencherDropdownMotivos();
-    } catch (e) { avisar(e.message, true); }
-  };
-  salvar.onclick = gravar;
-  cancelar.onclick = carregarMotivos;
-  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); gravar(); } if (e.key === 'Escape') { e.preventDefault(); carregarMotivos(); } };
-}
-
-async function excluirMotivo(id, desc) {
-  if (!confirm(`Excluir o motivo "${desc}"?\n\nO histórico das notas já removidas não muda.`)) return;
-  try {
-    await api('/api/motivos/excluir', { id });
-    avisar('Motivo excluído.');
-    carregarMotivos();
-    if ($('dlgRemover').open) preencherDropdownMotivos();
-  } catch (e) { avisar(e.message, true); }
-}
-
-$('formNovoMotivo').onsubmit = async e => {
-  e.preventDefault();
-  try {
-    await api('/api/motivos/incluir', { descricao: $('novoMotivo').value });
-    $('novoMotivo').value = '';
-    avisar('Motivo incluído.');
-    carregarMotivos();
-    if ($('dlgRemover').open) preencherDropdownMotivos();
-  } catch (err) { avisar(err.message, true); }
-};
-
-$('btnMotivos').onclick = abrirMotivos;
-$('btnFecharMotivos').onclick = () => $('dlgMotivos').close();
-
-// ---------- aba Removidas ----------
-function trocarAba(aba) {
-  estado.aba = aba;
-  $('abaPendentes').classList.toggle('ativa', aba === 'pendentes');
-  $('abaRemovidas').classList.toggle('ativa', aba === 'removidas');
-  $('vistaPendentes').hidden = aba !== 'pendentes';
-  $('vistaRemovidas').hidden = aba !== 'removidas';
-}
-$('abaPendentes').onclick = () => trocarAba('pendentes');
-$('abaRemovidas').onclick = () => { trocarAba('removidas'); carregarRemovidas(); };
-
-async function carregarRemovidas() {
-  try {
-    const r = await api('/api/removidas?filial=' + encodeURIComponent(estado.filial));
-    estado.removidas = r.notas;
-    const existentes = new Set(r.notas.map(n => n.caminho));
-    estado.selRem.forEach(c => { if (!existentes.has(c)) estado.selRem.delete(c); });
-    $('pastaRem').textContent = 'Pasta: ' + r.pasta;
-    desenharRemovidas();
-  } catch (e) { avisar(e.message, true); }
-}
-
-const tagDevolucao = n => n.devolucao
-  ? `<span class="tag tag-devolucao" title="Natureza da operação: ${esc(n.natureza || 'devolução (finalidade da NF-e)')}">DEVOLUÇÃO</span>` : '';
-
-function desenharRemovidas() {
-  const notas = estado.removidas;
-  $('vazioRem').hidden = notas.length > 0;
-  let ultimaData = null, html = '';
-  for (const n of notas) {
-    if (n.data_remocao !== ultimaData) {
-      ultimaData = n.data_remocao;
-      html += `<tr class="grupo"><td colspan="8">${n.data_remocao ? 'Removidas em ' + esc(data(n.data_remocao)) : 'Sem data'}</td></tr>`;
-    }
-    const sel = estado.selRem.has(n.caminho);
-    html += n.erro ? `
-      <tr class="invalida ${sel ? 'sel' : ''}" data-caminho="${esc(n.caminho)}">
-        <td><input type="checkbox" ${sel ? 'checked' : ''}></td>
-        <td colspan="7">${esc(n.arquivo)} — ${esc(n.erro)}</td>
-      </tr>` : `
-      <tr class="${sel ? 'sel' : ''} ${n.devolucao ? 'devolucao' : ''}" data-caminho="${esc(n.caminho)}" title="Chave ${esc(n.chave)}">
-        <td><input type="checkbox" ${sel ? 'checked' : ''}></td>
-        <td><strong>${esc(n.numero)}</strong>${tagDevolucao(n)}</td>
-        <td>${esc(dataEmissao(n.emissao))}</td>
-        <td>${esc(n.destinatario)}${n.devolucao && n.natureza ? `<span class="natureza">${esc(n.natureza)}</span>` : ''}</td>
-        <td>${esc(n.cidade)}${n.uf ? ' / ' + esc(n.uf) : ''}</td>
-        <td class="num">${esc(moeda(n.valor))}</td>
-        <td>${esc(n.motivo)}</td>
-        <td>${esc(n.removida_por)}</td>
-      </tr>`;
-  }
-  $('corpoRem').innerHTML = html;
-  document.querySelectorAll('#corpoRem tr[data-caminho]').forEach(tr => tr.onclick = () => {
-    const c = tr.dataset.caminho;
-    estado.selRem.has(c) ? estado.selRem.delete(c) : estado.selRem.add(c);
-    desenharRemovidas();
-  });
-  const n = estado.selRem.size, total = notas.length;
-  $('contadorRem').textContent = `${total} nota${total === 1 ? '' : 's'} removida${total === 1 ? '' : 's'}` + (n ? ` · ${n} selecionada${n === 1 ? '' : 's'}` : '');
-  $('btnRestaurar').disabled = n === 0;
-  $('btnLimpar').disabled = total === 0;
-  $('todasRem').checked = total > 0 && n === total;
-  $('todasRem').indeterminate = n > 0 && n < total;
-}
-
-$('todasRem').onchange = e => {
-  estado.selRem = new Set(e.target.checked ? estado.removidas.map(n => n.caminho) : []);
-  desenharRemovidas();
-};
-
-$('btnRestaurar').onclick = async () => {
-  const caminhos = [...estado.selRem];
-  if (!confirm(`Restaurar ${caminhos.length} nota(s)?\n\nElas voltam para a lista de pendentes da filial.`)) return;
-  try {
-    const r = await api('/api/restaurar', { filial: estado.filial, caminhos });
-    estado.selRem.clear();
-    resumo(r, r.ok.length === 1 ? 'restaurada' : 'restauradas');
-  } catch (e) { avisar(e.message, true); }
-  carregarNotas();
-  carregarRemovidas();
-};
-
-$('btnLimpar').onclick = async () => {
-  const total = estado.removidas.length;
-  if (!confirm(`Apagar DEFINITIVAMENTE as ${total} nota(s) da pasta Removidas da filial ${estado.filial}?\n\nNão será possível restaurá-las depois.`)) return;
-  try {
-    const r = await api('/api/limpar-removidas', { filial: estado.filial });
-    avisar(`${r.apagados} nota(s) apagada(s).` + (r.erros.length ? '\nErros:\n' + r.erros.join('\n') : ''), r.erros.length > 0);
-  } catch (e) { avisar(e.message, true); }
-  estado.selRem.clear();
-  carregarNotas();
-  carregarRemovidas();
-};
-
-$('btnLimparSemImp').onclick = async () => {
-  if (!confirm('Apagar os XMLs da pasta de aprovadas sem impressão desta filial?\n\n' +
-               'Os dados para o romaneio já ficaram guardados na aprovação. Os arquivos não podem ser recuperados.')) return;
-  try {
-    const r = await api('/api/limpar-sem-impressao', { filial: estado.filial });
-    avisar(`${r.apagados} XML(s) apagado(s).` + (r.erros.length ? ' Erros: ' + r.erros.join('; ') : ''), r.erros.length > 0);
-    carregarNotas();
-  } catch (e) { avisar(e.message, true); }
-};
-
-$('btnSalvarPastas').onclick = async () => {
-  try {
-    await api('/api/filial', { nome: estado.filial, pasta_pai: $('pastaPaiFilial').value, origem: $('origem').value,
-                               destino: $('destino').value, removidas: $('removidas').value,
-                               sem_impressao: $('semImpressao').value });
-    avisar('Pastas salvas.');
-    carregarNotas(true);
-  } catch (e) { avisar(e.message, true); }
-};
-
-$('btnRetirarFilial').onclick = async () => {
-  if (!confirm(`Retirar a filial ${estado.filial} da lista?\n\nNenhum arquivo é apagado. Histórico, romaneios e pastas configuradas ficam guardados e voltam se a filial for incluída de novo.`)) return;
-  try {
-    await api('/api/filial/retirar', { nome: estado.filial });
-    avisar('Filial retirada da lista.');
-    mostrarFiliais();
-  } catch (e) { avisar(e.message, true); }
-};
-
-async function carregarHistorico() {
-  try {
-    const { log } = await api('/api/historico?filial=' + encodeURIComponent(estado.filial));
-    $('corpoLog').innerHTML = log.length ? log.map(l => `
-      <tr>
-        <td>${esc(l.data_hora.slice(8, 10) + '/' + l.data_hora.slice(5, 7) + ' ' + l.data_hora.slice(11, 16))}</td>
-        <td>${esc(l.usuario)}</td>
-        <td class="acao-${esc(l.acao)}">${esc(l.acao)}</td>
-        <td>${esc(l.numero_nf || l.arquivo)}</td>
-        <td>${esc(l.motivo)}</td>
-        <td>${esc(l.resultado)}</td>
-      </tr>`).join('')
-      : '<tr><td colspan="6" class="suave">Nenhuma ação registrada ainda.</td></tr>';
-  } catch (e) { /* histórico é secundário */ }
-}
-
-// =====================================================================
-// ROMANEIOS
-// =====================================================================
 const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-// soma dias a uma data AAAA-MM-DD (sem fuso: meio-dia UTC evita virar o dia)
-const somarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const dataHora = v => v ? `${data(v)} ${v.slice(11, 16)}` : '';
-// emissão da NF-e: dhEmi traz a hora (AAAA-MM-DDThh:mm:ss-03:00, hora de quem emitiu); dEmi antigo, só a data
-const dataEmissao = v => !v ? '' : v.length > 10 ? `${data(v)} ${v.slice(11, 16)}` : data(v);
-
-async function mostrarRomaneios() {
-  if (!mostrarTela('telaRom')) return;
-  $('painelNovoRom').hidden = true;
-  carregarRomaneios();
-}
-
-$('romFiltroTransp').onchange = () => carregarRomaneios();
-async function carregarRomaneios() {
-  try {
-    const r = await api('/api/romaneios');
-    // filtro de transportadora (na tela)
-    const filtro = $('romFiltroTransp'), atual = filtro.value || '*';
-    const transps = [...new Map(r.romaneios.map(x => [x.transp, x.transportadora])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-    filtro.innerHTML = '<option value="*">Todas</option>' + transps.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
-    filtro.value = transps.some(([k]) => k === atual) ? atual : '*';
-    const lista = r.romaneios.filter(x => filtro.value === '*' || x.transp === filtro.value);
-    $('corpoRomaneios').innerHTML = lista.length ? lista.map(x => `
-      <tr style="cursor:default">
-        <td><strong>${x.id}</strong></td>
-        <td>${esc(data(x.data))}</td>
-        <td>${esc(x.filial)}</td>
-        <td>${esc(x.transportadora)}</td>
-        <td class="num">${fmtInt(x.notas)}</td>
-        <td class="num">${fmtInt(x.ctes)}</td>
-        <td class="num">${fmtInt(x.volumes)}</td>
-        <td class="num">${x.frete != null ? brl(x.frete) : '—'}${x.frete_pendente ? `<br><span class="tag aviso">${x.frete_pendente} sem cálculo</span>` : ''}</td>
-        <td>${x.notas === 0 ? '' : x.sem_delivery ? `<span class="tag aviso">${x.sem_delivery} sem delivery</span>` : '<span class="tag ok">completo</span>'}</td>
-        <td class="suave">${esc(dataHora(x.criado_em))} · ${esc(x.usuario || '')}</td>
-        <td><div class="acoes-rom">
-          <button data-acao="abrir" data-id="${x.id}">Abrir</button>
-          <button data-acao="pdf" data-id="${x.id}">PDF</button>
-          <button data-acao="xlsx" data-id="${x.id}">Excel</button>
-          <button data-acao="frete-pdf" data-id="${x.id}" title="Relatório de frete em PDF">💲 PDF</button>
-          <button data-acao="frete-xlsx" data-id="${x.id}" title="Relatório de frete em Excel">💲 Excel</button>
-          <button data-acao="excluir" data-id="${x.id}" class="perigo">Excluir</button>
-        </div></td>
-      </tr>`).join('')
-      : '<tr><td colspan="11" class="suave" style="text-align:center;padding:24px">Nenhum romaneio' +
-        (filtro.value === '*' ? '. Clique em "+ Novo romaneio".' : ' desta transportadora.') + '</td></tr>';
-    $('corpoRomaneios').querySelectorAll('button[data-acao]').forEach(b => b.onclick = () => {
-      const id = Number(b.dataset.id);
-      if (b.dataset.acao === 'abrir') abrirRomaneio(id);
-      else if (b.dataset.acao === 'excluir') excluirRomaneio(id);
-      else if (b.dataset.acao.startsWith('frete-')) baixarRelatorioFrete(id, b.dataset.acao.slice(6));
-      else baixarRomaneio(id, b.dataset.acao);
-    });
-    $('retencaoRom').textContent = r.dias_historico
-      ? `Os romaneios ficam guardados por ${r.dias_historico} dias (mesmo prazo do histórico). Os arquivos são gerados na hora, ao clicar em PDF ou Excel.`
-      : 'Os romaneios ficam guardados sem limite de tempo. Os arquivos são gerados na hora, ao clicar em PDF ou Excel.';
-  } catch (e) { avisar(e.message, true); }
-}
-
-// ---------- novo romaneio ----------
-$('btnNovoRom').onclick = async () => {
-  $('painelNovoRom').hidden = false;
-  if (!$('novoInicio').value) $('novoInicio').value = hoje();
-  if (!$('novoFim').value) $('novoFim').value = hoje();
-  try {
-    const { filiais } = await api('/api/filiais');
-    const atual = $('novoFilial').value;
-    $('novoFilial').innerHTML = filiais.map(f => `<option value="${esc(f.nome)}">${esc(f.nome)}</option>`).join('');
-    if (filiais.some(f => f.nome === atual)) $('novoFilial').value = atual;
-  } catch (e) { return avisar(e.message, true); }
-  carregarDisponiveis();
-};
-$('btnCancelarNovo').onclick = () => $('painelNovoRom').hidden = true;
-$('novoFilial').onchange = () => { estado.novoTranspEscolhida = false; carregarDisponiveis(); };
-$('novoTransp').onchange = () => { estado.novoTranspEscolhida = true; selecionarPadraoNovo(); desenharDisponiveis(); };
-$('novoOutras').onchange = () => { selecionarPadraoNovo(); desenharDisponiveis(); };
-$('novoRomaneadas').onchange = () => desenharDisponiveis();
-$('novoInicio').onchange = carregarDisponiveis;
-$('novoFim').onchange = carregarDisponiveis;
-$('novoEmiIni').onchange = carregarDisponiveis;
-$('novoEmiFim').onchange = carregarDisponiveis;
-
-async function carregarDisponiveis() {
-  const temData = ['novoInicio', 'novoFim', 'novoEmiIni', 'novoEmiFim'].some(id => $(id).value);
-  if (!$('novoFilial').value) return;
-  if (!temData) { estado.disponiveis = []; estado.novoSel = new Set(); return desenharDisponiveis(); }
-  try {
-    const { notas } = await api(`/api/romaneio/disponiveis?filial=${encodeURIComponent($('novoFilial').value)}` +
-      `&inicio=${$('novoInicio').value}&fim=${$('novoFim').value}` +
-      `&emissao_inicio=${$('novoEmiIni').value}&emissao_fim=${$('novoEmiFim').value}`);
-    estado.disponiveis = notas;
-    if (!estado.transps) await carregarTransps();
-    // transportadoras das notas do período (a com mais notas fora de romaneio vem escolhida)
-    const cont = new Map();
-    notas.filter(n => n.transp != null).forEach(n => cont.set(n.transp, (cont.get(n.transp) || 0) + (n.romaneios.length ? 0 : 1)));
-    const atual = $('novoTransp').value;
-    const chaves = [...cont.keys()];
-    $('novoTransp').innerHTML = chaves.length
-      ? chaves.sort((a, b) => nomeTransp(a).localeCompare(nomeTransp(b)))
-          .map(k => `<option value="${esc(k)}">${esc(nomeTransp(k))} (${cont.get(k)} livre${cont.get(k) === 1 ? '' : 's'})</option>`).join('')
-      : opcoesTransp();
-    if (estado.novoTranspEscolhida && [...$('novoTransp').options].some(o => o.value === atual)) $('novoTransp').value = atual;
-    else if (chaves.length) $('novoTransp').value = chaves.reduce((a, b) => cont.get(b) > cont.get(a) ? b : a);
-    selecionarPadraoNovo();
-    desenharDisponiveis();
-  } catch (e) { avisar(e.message, true); }
-}
-
-// nota de outra transportadora (aprovações antigas, sem transportadora registrada, aparecem sempre)
-const outraNovo = n => n.transp != null && n.transp !== $('novoTransp').value;
-const visiveisNovo = () => (estado.disponiveis || []).filter(n =>
-  ($('novoOutras').checked || !outraNovo(n)) && ($('novoRomaneadas').checked || !n.romaneios.length));
-function selecionarPadraoNovo() {
-  estado.novoSel = new Set(visiveisNovo().filter(n => !n.romaneios.length && !outraNovo(n)).map(n => n.log_id));
-}
-
-function desenharDisponiveis() {
-  const notas = juntarPorDelivery(visiveisNovo());
-  const repNovo = deliveriesRepetidas(notas);
-  avisoDupSelecao($('avisoDelNovo'), repNovo);
-  $('vazioNovo').hidden = notas.length > 0;
-  $('avisoIndisp').hidden = !notas.some(n => !n.dados_completos);
-  $('corpoNovo').innerHTML = notas.map(n => {
-    const sel = estado.novoSel.has(n.log_id);
-    return `<tr class="${sel ? 'sel' : ''} ${classeDup(n, notas, repNovo)}" data-id="${n.log_id}">
-      <td><input type="checkbox" ${sel ? 'checked' : ''}></td>
-      <td><strong>${esc(n.nf)}</strong></td><td>${esc(n.serie)}</td><td>${n.emissao ? esc(dataEmissao(n.emissao_hora || n.emissao)) : '<span class="suave">—</span>'}</td>
-      <td>${esc(n.dest_nome)}${n.cidade ? `<br><span class="suave">${esc(n.cidade)}/${esc(n.uf)}</span>` : ''}</td>
-      <td>${n.delivery ? esc(n.delivery) + tagDup(n, repNovo)
-            : n.dados_completos ? '<span class="tag aviso">sem "Entrega" no XML</span>'
-            : '<span class="tag aviso" title="Aprovada antes da atualização do programa e o XML já saiu da pasta de destino. Preencha no romaneio.">dados indisponíveis</span>'}</td>
-      <td class="num">${n.dados_completos ? fmtInt(n.volumes) : '<span class="suave">?</span>'}</td><td>${esc(data(n.data))} ${esc(n.hora)}</td><td>${esc(n.usuario)}</td>
-      <td>${n.romaneios.length ? `<span class="tag aviso">já no romaneio nº ${n.romaneios.join(', ')}</span> ` : ''}${n.aprovacoes > 1 ? `<span class="tag aviso">aprovada ${n.aprovacoes}x</span>` : ''}${tagTranspNota(n, $('novoTransp').value)}</td>
-    </tr>`;
-  }).join('');
-  $('corpoNovo').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => {
-    const id = Number(tr.dataset.id);
-    estado.novoSel.has(id) ? estado.novoSel.delete(id) : estado.novoSel.add(id);
-    desenharDisponiveis();
-  });
-  const n = estado.novoSel.size, vol = notas.filter(x => estado.novoSel.has(x.log_id)).reduce((s, x) => s + x.volumes, 0);
-  $('contNovo').textContent = `${n} de ${notas.length} nota(s) selecionada(s) · ${fmtInt(vol)} volume(s)`;
-  $('ocultasNovo').textContent = $('novoRomaneadas').checked ? 'Notas já romaneadas vêm desmarcadas.'
-    : textoOcultas((estado.disponiveis || []).filter(x => x.romaneios.length && ($('novoOutras').checked || !outraNovo(x))).length);
-  $('btnCriarRom').textContent = n ? `Criar romaneio com ${n} nota${n === 1 ? '' : 's'}` : 'Criar romaneio vazio';
-  $('todasNovo').checked = notas.length > 0 && n === notas.length;
-  $('todasNovo').indeterminate = n > 0 && n < notas.length;
-}
-$('todasNovo').onchange = e => {
-  estado.novoSel = new Set(e.target.checked ? visiveisNovo().map(n => n.log_id) : []);
-  desenharDisponiveis();
-};
-
-$('btnCriarRom').onclick = async () => {
-  if (!$('novoFilial').value) return avisar('Selecione a filial.', true);
-  try {
-    const visiveis = new Set(visiveisNovo().map(n => n.log_id));
-    if (!confirmaDupSelecionadas(visiveisNovo().filter(n => estado.novoSel.has(n.log_id)))) return;
-    const r = await api('/api/romaneio/criar', {
-      filial: $('novoFilial').value, transp: $('novoTransp').value, log_ids: [...estado.novoSel].filter(id => visiveis.has(id))
-    });
-    avisar(`Romaneio nº ${r.id} criado.`);
-    abrirRomaneio(r.id);
-  } catch (e) { avisar(e.message, true); }
-};
-
-// ---------- edição ----------
-async function abrirRomaneio(id) {
-  try {
-    const r = await api('/api/romaneio?id=' + id);
-    if (!mostrarTela('telaEditor')) return;
-    estado.rom = prepararRom(r);
-    estado.romSujo = false;
-    if (!estado.conf || estado.conf.romId !== r.id) iniciarEstadoConf(r.id);
-    $('tituloEditor').textContent = `Romaneio nº ${r.id} · Filial ${r.filial}`;
-    $('romData').value = r.data;
-    $('romDataAuto').textContent = r.data !== r.data_auto ? `(automática: ${data(r.data_auto)})` : '(automática)';
-    if (!estado.transps) await carregarTransps();
-    $('romTranspSel').innerHTML = opcoesTransp();
-    if (![...$('romTranspSel').options].some(o => o.value === r.transp)) {
-      $('romTranspSel').insertAdjacentHTML('afterbegin', `<option value="${esc(r.transp)}">${esc(r.transportadora)}</option>`);
-    }
-    $('romTranspSel').value = r.transp;
-    desenharEditor();
-    marcarSujo(false);
-  } catch (e) { avisar(e.message, true); }
-}
-
-// número do CT-e digitado em cada grupo, pela chave do grupo
-function prepararRom(r) {
-  r.cte = {}; r.frete = {}; r.ajustes = {};
-  (r.grupos || []).forEach(g => {
-    if (g.cte) r.cte[g.chave] = g.cte;
-    r.frete[g.chave] = g;
-    try { if (g.frete_ajustes) r.ajustes[g.chave] = JSON.parse(g.frete_ajustes); } catch (e) {}
-  });
-  estado.freteAberto = estado.freteAberto || new Set();
-  return r;
-}
-
-// botão de frete no cabeçalho do CT-e e a linha com a memória de cálculo
-function freteDoGrupo(chave) {
-  const f = estado.rom.frete[chave];
-  if (!f || !f.frete_status) return { botao: '<span class="tag aviso">frete: salve para calcular</span>', detalhe: '' };
-  if (f.frete_status !== 'ok') {
-    const curto = { sem_tabela: 'sem tabela de frete', sem_destino: 'destino fora da tabela', sem_dados: 'sem peso/valor', erro: 'erro no cálculo' }[f.frete_status] || f.frete_status;
-    return { botao: `<span class="tag aviso" title="${esc(f.frete_msg || '')}">⚠ ${esc(curto)}</span>`, detalhe: '' };
-  }
-  let itens = [];
-  try { itens = JSON.parse(f.frete_detalhe || '[]'); } catch (e) {}
-  const x = { status: 'ok', itens, soma: f.frete_sem_icms, icms_modo: f.icms_modo, icms_aliquota: f.icms_aliquota,
-              icms: f.icms_valor, total: f.frete_total, destino: f.frete_destino, avisos: f.frete_msg ? [f.frete_msg] : [] };
-  return {
-    botao: `<button class="btn-frete ok" data-frete="${esc(chave)}" title="Ver memória de cálculo">Frete ${brl(f.frete_total)} ${estado.freteAberto.has(chave) ? '▴' : '▾'}</button>`,
-    detalhe: estado.freteAberto.has(chave) ? `<tr class="frete-det"><td colspan="6">
-        <div class="suave" style="margin-bottom:6px">${esc(f.frete_tabela)} · ${String(f.peso).replace('.', ',')} kg · NFs ${brl(f.valor_nf)}
-          ${estado.romSujo ? ' · <strong>alterações não salvas: salve para recalcular</strong>' : ''}</div>
-        <div data-memoria="${esc(chave)}">${tabelaMemoria(x)}</div></td></tr>` : ''
-  };
-}
-
-// agrupa os itens na ordem da tela: mesma chave = mesmo CT-e; item sem dados do XML fica sozinho
-function gruposEditor(itens) {
-  const grupos = [], porChave = {};
-  itens.forEach((it, i) => {
-    const chave = it.grupo_chave || `avulso:${i}`;
-    if (!porChave[chave]) { porChave[chave] = { chave, avulso: !it.grupo_chave, itens: [] }; grupos.push(porChave[chave]); }
-    porChave[chave].itens.push(it);
-  });
-  return grupos;
-}
-
-// aviso das deliveries repetidas no romaneio, com "Tirar do romaneio"
-function desenharAvisoDelRom(rep) {
-  const el = $('avisoDelRom');
-  el.hidden = rep.size === 0;
-  el.innerHTML = rep.size ? `<strong>⚠ ${rep.size} delivery${rep.size === 1 ? '' : 's'} com mais de uma nota neste romaneio.</strong> ` +
-    'As notas estão juntas (barra laranja). Tire a que não vale:' +
-    [...rep].map(([d, ns]) => `<div class="grupo-dup"><strong>Delivery ${esc(d)}:</strong> ` + ns.map(it =>
-      `<span class="tag">NF ${esc(it.nf)} · ${fmtInt(it.volumes)} vol</span>` +
-      `<button class="perigo" data-tirar="${estado.rom.itens.indexOf(it)}">Tirar NF ${esc(it.nf)}</button>`).join(' ') + '</div>').join('') : '';
-  el.querySelectorAll('[data-tirar]').forEach(b => b.onclick = () => {
-    const it = estado.rom.itens[Number(b.dataset.tirar)];
-    if (!it || !confirm(`Tirar a NF ${it.nf} deste romaneio?`)) return;
-    estado.rom.itens.splice(estado.rom.itens.indexOf(it), 1);
-    marcarSujo();
-    desenharEditor();
-  });
-}
-
-function marcarSujo(sujo = true) {
-  estado.romSujo = sujo;
-  $('statusEditor').innerHTML = sujo ? '<span class="tag edit">Alterações não salvas</span>' : 'Salvo';
-}
-
-function desenharEditor() {
-  const itens = estado.rom.itens;
-  const repRom = deliveriesRepetidas(itens);
-  desenharAvisoDelRom(repRom);
-  let n = 0;
-  $('corpoEditor').innerHTML = itens.length ? gruposEditor(itens).map((g, gi) => {
-    const p = g.itens[0];
-    const vol = g.itens.reduce((s, it) => s + (Number(it.volumes) || 0), 0);
-    const local = [p.endereco, [p.cidade, p.uf].filter(Boolean).join('/')].filter(Boolean).join(' – ');
-    const frete = g.avulso ? { botao: '<span class="tag aviso">frete: sem dados</span>', detalhe: '' } : freteDoGrupo(g.chave);
-    const cab = `<tr class="cab-grupo ${gi % 2 ? 'g-impar' : ''}"><td colspan="6"><div class="cab-grupo-linha">
-        <span class="num-cte">CT-e ${gi + 1}</span>
-        ${g.avulso
-          ? '<span class="suave">Nota sem dados do XML (incluída à mão ou aprovada antes da atualização): CT-e próprio</span>'
-          : `<span><strong>${esc(p.dest_nome)}</strong> <span class="suave">${esc(p.dest_doc)}</span><br>
-             <span class="suave">${esc(local)}</span></span>`}
-        <span class="espaco"></span>
-        <span class="tag">${g.itens.length} nota${g.itens.length === 1 ? '' : 's'} · ${fmtInt(vol)} vol</span>
-        ${frete.botao}
-        ${g.avulso ? '' : `<label class="campo-cte">Nº CT-e <input data-cte="${esc(g.chave)}" value="${esc(estado.rom.cte[g.chave] || '')}" maxlength="30" placeholder="—"></label>`}
-      </div></td></tr>` + frete.detalhe;
-    const ordem = juntarPorDelivery(g.itens);
-    return cab + ordem.map(it => {
-      const i = itens.indexOf(it);
-      n++;
-      const editado = it.volumes_auto != null && Number(it.volumes) !== Number(it.volumes_auto);
-      const conf = classeConferencia(it);
-      return `<tr data-i="${i}" class="item-grupo ${gi % 2 ? 'g-impar' : ''} ${it._marcada ? 'marcada' : ''} ${it.delivery ? '' : 'sem-del'} ${conf} ${classeDup(it, ordem, repRom)}" ${repRom.has(chaveDel(it.delivery)) ? 'title="Mesma delivery de outra nota deste romaneio"' : ''}>
-      <td class="suave">${conf === 'conferida' ? '<span class="ok-conf" title="Conferida">✓</span> ' : ''}${n}</td>
-      <td><input data-campo="nf" value="${esc(it.nf)}" ${it.chave ? 'readonly title="Número vindo do XML"' : 'placeholder="Nº da NF"'}></td>
-      <td><input class="del" data-campo="delivery" value="${esc(it.delivery)}" placeholder="—"></td>
-      <td><div class="vol-cel">
-        ${editado ? `<span class="tag edit" title="XML: ${it.volumes_auto}">editado</span>` : ''}
-        <input class="num" type="number" min="0" max="9999" data-campo="volumes" value="${esc(it.volumes)}">
-      </div></td>
-      <td><input data-campo="obs" value="${esc(it.obs)}" maxlength="200"></td>
-      <td><button class="perigo" data-remover title="Tirar do romaneio" style="padding:2px 8px">×</button></td>
-    </tr>`;
-    }).join('');
-  }).join('') : '<tr><td colspan="6" class="suave" style="text-align:center;padding:24px">Nenhuma nota. Use "+ Linha" para incluir.</td></tr>';
-
-  $('corpoEditor').querySelectorAll('button[data-frete]').forEach(b => b.onclick = () => {
-    const k = b.dataset.frete;
-    estado.freteAberto.has(k) ? estado.freteAberto.delete(k) : estado.freteAberto.add(k);
-    desenharEditor();
-  });
-  $('corpoEditor').querySelectorAll('[data-memoria] input[data-taxa]').forEach(c => c.onchange = async () => {
-    const chave = c.closest('[data-memoria]').dataset.memoria, taxa = c.dataset.taxa;
-    const item = (JSON.parse(estado.rom.frete[chave].frete_detalhe || '[]')).find(i => i.id === taxa) || {};
-    const aj = estado.rom.ajustes[chave] = estado.rom.ajustes[chave] || { off: [], on: [] };
-    aj.off = (aj.off || []).filter(x => x !== taxa); aj.on = (aj.on || []).filter(x => x !== taxa);
-    if (c.checked && !item.automatica) aj.on.push(taxa);
-    if (!c.checked && item.automatica) aj.off.push(taxa);
-    try { await salvarRomaneio(); avisar('Frete recalculado.'); } catch (e) { avisar(e.message, true); }
-  });
-  $('corpoEditor').querySelectorAll('input[data-cte]').forEach(inp => inp.oninput = () => {
-    estado.rom.cte[inp.dataset.cte] = inp.value;
-    marcarSujo();
-  });
-  $('corpoEditor').querySelectorAll('tr[data-i]').forEach(tr => {
-    const it = itens[Number(tr.dataset.i)];
-    tr.querySelectorAll('input[data-campo]').forEach(inp => {
-      const campo = inp.dataset.campo;
-      if (campo === 'volumes') {
-        inp.onchange = () => alterarVolumes(it, inp);
-      } else {
-        inp.oninput = () => {
-          it[campo] = inp.value;
-          if (campo === 'delivery') {
-            tr.classList.toggle('sem-del', !inp.value.trim()); it._marcada = false; tr.classList.remove('marcada');
-            desenharAvisoDelRom(deliveriesRepetidas(itens));  // as linhas se reagrupam no próximo redesenho
-          }
-          marcarSujo();
-          atualizarRodape();
-        };
-      }
-    });
-    tr.querySelector('[data-remover]').onclick = () => {
-      if (it.nf && !confirm(`Tirar a NF ${it.nf} deste romaneio?`)) return;
-      itens.splice(itens.indexOf(it), 1);
-      marcarSujo();
-      desenharEditor();
-    };
-  });
-  atualizarRodape();
-}
-
-function alterarVolumes(it, inp) {
-  const novo = inp.value === '' ? NaN : Number(inp.value);
-  if (!Number.isInteger(novo) || novo < 0 || novo > 9999) {
-    avisar('Quantidade de volumes inválida.', true);
-    inp.value = it.volumes;
-    return;
-  }
-  if (novo === Number(it.volumes)) return;
-  // volume veio do XML: pede confirmação para alterar
-  if (it.volumes_auto != null &&
-      !confirm(`NF ${it.nf}: o XML informa ${it.volumes_auto} volume(s).\n\nAlterar para ${novo}?`)) {
-    inp.value = it.volumes;
-    return;
-  }
-  it.volumes = novo;
-  marcarSujo();
-  desenharEditor();
-}
-
-// ---------- conferência: bipar a chave de acesso das notas ----------
-const chave44 = v => (String(v || '').match(/\d{44}/) || [''])[0];
-// identificador da linha: chave de acesso; sem chave (incluída à mão), número + série da NF
-const idItemConf = it => chave44(it.chave) || (it.nf ? `nf:${Number(it.nf) || it.nf}:${Number(it.serie) || ''}` : '');
-const chaveConf = id => 'conf_rom_' + id;
-
-function iniciarEstadoConf(romId) {
-  let bipadas = [];
-  try { bipadas = JSON.parse(localStorage.getItem(chaveConf(romId)) || '[]'); } catch (e) {}
-  estado.conf = { romId, ativa: false, bipadas: new Set(bipadas), ultima: '' };
-  $('painelConf').hidden = true;
-}
-function gravarConf() {
-  try {
-    const c = estado.conf;
-    if (c.bipadas.size) localStorage.setItem(chaveConf(c.romId), JSON.stringify([...c.bipadas]));
-    else localStorage.removeItem(chaveConf(c.romId));
-  } catch (e) {}
-}
-function classeConferencia(it) {
-  const c = estado.conf;
-  if (!c || !c.ativa) return '';
-  const id = idItemConf(it);
-  return id && c.bipadas.has(id) ? 'conferida' + (id === c.ultima ? ' recem-bipada' : '') : 'nao-conferida';
-}
-function atualizarStatusConf() {
-  const c = estado.conf, itens = estado.rom.itens;
-  const ok = itens.filter(it => c.bipadas.has(idItemConf(it))).length, falta = itens.length - ok;
-  $('confStatus').innerHTML = `<span class="tag ok">${ok} de ${itens.length} conferida${itens.length === 1 ? '' : 's'}</span> ` +
-    (falta ? `<span class="tag" style="background:#fdecea;color:var(--vermelho)">${falta} não bipada${falta === 1 ? '' : 's'}</span>`
-           : itens.length ? '<span class="tag ok">✓ todas conferidas</span>' : '');
-}
-// acha a linha da chave: pela chave de acesso; para linhas sem chave, pelo nº e série que estão na chave
-function itemDaChave(chave) {
-  const itens = estado.rom.itens;
-  const porChave = itens.find(it => chave44(it.chave) === chave);
-  if (porChave) return porChave;
-  const nf = Number(chave.slice(25, 34)), serie = Number(chave.slice(22, 25));
-  return itens.find(it => !chave44(it.chave) && Number(it.nf) === nf && (!it.serie || Number(it.serie) === serie));
-}
-function abrirConferencia() {
-  estado.conf.ativa = true;
-  $('painelConf').hidden = false;
-  desenharEditor();
-  atualizarStatusConf();
-  $('bipChave').value = '';
-  $('bipChave').focus();
-}
-$('btnConferir').onclick = () => estado.conf.ativa ? $('bipChave').focus() : abrirConferencia();
-$('btnFecharConf').onclick = () => { estado.conf.ativa = false; $('painelConf').hidden = true; desenharEditor(); };
-$('btnZerarConf').onclick = () => {
-  if (estado.conf.bipadas.size && !confirm('Desmarcar todas as notas conferidas deste romaneio?')) return $('bipChave').focus();
-  estado.conf.bipadas.clear(); estado.conf.ultima = '';
-  gravarConf(); desenharEditor(); atualizarStatusConf(); $('bipChave').focus();
-};
-// o leitor digita a chave e manda Enter
-$('bipChave').onkeydown = e => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  const lido = $('bipChave').value;
-  $('bipChave').value = '';
-  if (!lido.trim()) return;
-  biparChave(lido);
-};
-function biparChave(lido) {
-  const chave = chave44(lido.replace(/\D/g, ''));
-  if (!chave) {
-    tocarAlerta(true);
-    return mostrarBipFora('Leitura inválida: a chave de acesso tem 44 dígitos.', lido, false);
-  }
-  const it = itemDaChave(chave);
-  if (!it) {
-    tocarAlerta(true);
-    return mostrarBipFora(`A NF <strong>${esc(String(Number(chave.slice(25, 34))))}</strong> (série ${esc(String(Number(chave.slice(22, 25))))}) não está neste romaneio.`, chave, true);
-  }
-  conferirItem(it);
-}
-
-// marca a nota como conferida; com 2 ou mais volumes, pede antes a quantidade contada
-function conferirItem(it, msgOk = '', erro = false) {
-  const c = estado.conf, id = idItemConf(it);
-  if (id && c.bipadas.has(id)) {
-    avisar(`NF ${it.nf} já tinha sido conferida.`);
-    return $('bipChave').focus();
-  }
-  if ((Number(it.volumes) || 0) >= 2) return pedirVolumes(it, msgOk, erro);
-  marcarConferida(it, msgOk || `NF ${it.nf} conferida.`, erro);
-}
-function marcarConferida(it, msg, erro = false) {
-  const c = estado.conf, id = idItemConf(it);
-  if (id) {
-    c.bipadas.add(id); c.ultima = id;
-    setTimeout(() => { if (c.ultima === id) c.ultima = ''; }, 1300);  // pisca só na leitura, não a cada redesenho
-  }
-  gravarConf();
-  desenharEditor();
-  atualizarStatusConf();
-  avisar(msg, erro);
-  const tr = $('corpoEditor').querySelector(`tr[data-i="${estado.rom.itens.indexOf(it)}"]`);
-  if (tr) tr.scrollIntoView({ block: 'nearest' });
-  $('bipChave').focus();
-}
-
-// ---------- confirmação da quantidade de volumes ----------
-let volPendente = null;
-function pedirVolumes(it, msgOk, erro) {
-  volPendente = { it, msgOk, erro, contados: null };
-  $('tituloVolumes').textContent = `Confirme os volumes · NF ${it.nf}`;
-  $('volTexto').innerHTML = `O romaneio tem <strong>${fmtInt(it.volumes)} volumes</strong> para a NF <strong>${esc(it.nf)}</strong>.`;
-  $('volContados').value = '';
-  $('volMsg').hidden = true;
-  $('btnVolAjustar').hidden = true;
-  $('dlgVolumes').showModal();
-  $('volContados').focus();
-}
-$('formVolumes').onsubmit = e => {
-  e.preventDefault();
-  const v = volPendente;
-  if (!v) return;
-  const txt = $('volContados').value.trim();
-  // leitura do código de barras caindo aqui por engano (muitos dígitos) ou campo vazio
-  if (!/^\d{1,4}$/.test(txt)) {
-    $('volContados').value = '';
-    $('volMsg').hidden = false;
-    $('volMsg').style.color = 'var(--vermelho)';
-    $('volMsg').textContent = 'Digite a quantidade de volumes conferidos.';
-    return $('volContados').focus();
-  }
-  const contados = Number(txt), esperado = Number(v.it.volumes) || 0;
-  if (contados === esperado) {
-    volPendente = null;
-    $('dlgVolumes').close();
-    return marcarConferida(v.it, v.msgOk || `NF ${v.it.nf} conferida (${fmtInt(contados)} volumes).`, v.erro);
-  }
-  tocarAlerta(true);
-  v.contados = contados;
-  $('volMsg').hidden = false;
-  $('volMsg').style.color = 'var(--vermelho)';
-  $('volMsg').innerHTML = `<strong>Divergência:</strong> o romaneio tem ${fmtInt(esperado)} e você conferiu ${fmtInt(contados)}. ` +
-    'Conte de novo e confirme, ou ajuste o romaneio.';
-  $('btnVolAjustar').hidden = false;
-  $('btnVolAjustar').textContent = `Ajustar romaneio para ${fmtInt(contados)}`;
-  $('volContados').select();
-};
-$('btnVolAjustar').onclick = () => {
-  const v = volPendente;
-  if (!v || v.contados == null) return;
-  volPendente = null;
-  v.it.volumes = v.contados;
-  marcarSujo();
-  $('dlgVolumes').close();
-  marcarConferida(v.it, `NF ${v.it.nf} conferida com ${fmtInt(v.contados)} volumes: romaneio ajustado (salve para gravar).`, true);
-};
-$('btnVolCancelar').onclick = () => {
-  const v = volPendente;
-  volPendente = null;
-  $('dlgVolumes').close();
-  if (v) avisar(`NF ${v.it.nf} não conferida: volumes não confirmados.`, true);
-};
-// Esc fecha a janela: a nota fica pendente
-$('dlgVolumes').addEventListener('close', () => {
-  if (volPendente) { avisar(`NF ${volPendente.it.nf} não conferida: volumes não confirmados.`, true); volPendente = null; }
-  if (estado.conf && estado.conf.ativa) $('bipChave').focus();
-});
-let bipForaChave = '';
-function mostrarBipFora(html, chave, podeAdicionar = false) {
-  bipForaChave = podeAdicionar ? chave : '';
-  $('bipForaTexto').innerHTML = html;
-  $('bipForaChave').textContent = 'Lido: ' + chave;
-  $('btnBipForaAdd').hidden = !podeAdicionar;
-  $('dlgBipFora').showModal();
-  $('btnBipForaOk').focus();  // Enter continua só fechando: adicionar exige clicar
-}
-$('btnBipForaOk').onclick = () => $('dlgBipFora').close();
-// a nota está na mão de quem bipou: inclui no romaneio e já marca como conferida
-$('btnBipForaAdd').onclick = async () => {
-  const chave = bipForaChave;
-  $('dlgBipFora').close();
-  try {
-    const x = await incluirPorChave(chave);
-    if (x.tipo === 'recusada') return avisar(x.msg, true);
-    if (x.tipo !== 'incluida') return avisar(x.tipo === 'duplicada' ? `NF ${x.r.item.nf} já está neste romaneio.` : 'Leitura inválida.', true);
-    const semXml = x.r.origem === 'manual' || !x.r.dados_completos;
-    conferirItem(x.r.item, `NF ${x.r.item.nf} adicionada` +
-      (semXml ? ' sem dados do XML: preencha delivery e volumes.' : ' e conferida.') + ' Clique em Salvar para gravar.', semXml);
-  } catch (e) { avisar(e.message, true); }
-};
-$('dlgBipFora').addEventListener('close', () => { if (estado.conf && estado.conf.ativa) $('bipChave').focus(); });
-
-function atualizarRodape() {
-  const itens = estado.rom.itens;
-  const total = itens.reduce((s, it) => s + (Number(it.volumes) || 0), 0);
-  const semDel = itens.filter(it => !String(it.delivery || '').trim()).length;
-  $('totalVol').textContent = fmtInt(total);
-  const ctes = itens.length ? gruposEditor(itens).length : 0;
-  const fr = Object.values(estado.rom.frete || {});
-  const freteTotal = fr.reduce((s, g) => s + (g.frete_status === 'ok' ? g.frete_total || 0 : 0), 0);
-  const semFrete = fr.filter(g => g.frete_status !== 'ok').length;
-  $('resumoEditor').innerHTML = `${itens.length} nota(s) · <strong>${ctes} CT-e</strong>` +
-    (semDel ? ` · <span class="tag aviso">${semDel} sem delivery</span>` : itens.length ? ' · <span class="tag ok">todas com delivery</span>' : '') +
-    (fr.length ? ` · frete <strong>${brl(freteTotal)}</strong>` + (semFrete ? ` <span class="tag aviso">${semFrete} CT-e sem cálculo</span>` : '') : '');
-  if (estado.conf && estado.conf.ativa) atualizarStatusConf();
-}
-
-$('romData').onchange = () => {
-  const novo = $('romData').value, atual = estado.rom.data;
-  if (!novo) { $('romData').value = atual; return; }
-  if (novo === atual) return;
-  if (!confirm(`Alterar a data do romaneio de ${data(atual)} para ${data(novo)}?\n\nData automática: ${data(estado.rom.data_auto)}`)) {
-    $('romData').value = atual;
-    return;
-  }
-  estado.rom.data = novo;
-  $('romDataAuto').textContent = novo !== estado.rom.data_auto ? `(automática: ${data(estado.rom.data_auto)})` : '(automática)';
-  marcarSujo();
-};
-
-$('btnAddLinha').onclick = () => {
-  estado.rom.itens.push({ nf: '', serie: '', chave: '', delivery: '', volumes: 1, volumes_auto: null, obs: '', grupo_chave: '' });
-  marcarSujo();
-  desenharEditor();
-  const linhas = $('corpoEditor').querySelectorAll('input[data-campo=nf]');
-  linhas[linhas.length - 1].focus();
-};
-
-// tag da transportadora da nota quando difere da do romaneio (ou não foi registrada na aprovação)
-const tagTranspNota = (n, transpRom) => n.transp == null
-  ? ' <span class="tag" title="Aprovada antes do registro da transportadora">transportadora não registrada</span>'
-  : n.transp !== transpRom ? ` <span class="tag aviso">outra transportadora: ${esc(nomeTransp(n.transp))}</span>` : '';
-
-// "N nota(s) já romaneada(s) oculta(s)" abaixo das listas
-const textoOcultas = qtd => qtd ? `${qtd} nota${qtd === 1 ? '' : 's'} já romaneada${qtd === 1 ? '' : 's'} oculta${qtd === 1 ? '' : 's'}: ` +
-  'marque "Mostrar notas já romaneadas" para ver.' : '';
-
-// ---------- adicionar notas a um romaneio em andamento ----------
-// a nota já está no romaneio aberto (mesma chave; sem chave, mesmo número e série)?
-function itemNoRomaneio(n) {
-  const ch = chave44(n.chave);
-  return estado.rom.itens.some(x => {
-    const cx = chave44(x.chave);
-    if (ch && cx) return ch === cx;
-    return x.nf && n.nf && Number(x.nf) === Number(n.nf) && (!x.serie || !n.serie || Number(x.serie) === Number(n.serie));
-  });
-}
-const outrosRomaneios = n => (n.romaneios || []).filter(id => id !== estado.rom.id);
-const outraTranspRom = n => n.transp != null && n.transp !== estado.rom.transp;
-const jaRomaneada = n => itemNoRomaneio(n) || outrosRomaneios(n).length > 0;
-// o que aparece em cada aba, conforme os dois flags
-const visiveisAdd = aprov => (aprov ? estado.add.aprov : estado.add.pend).filter(n =>
-  ((aprov ? $('addOutrasAprov') : $('addOutrasPend')).checked || !outraTranspRom(n)) &&
-  ((aprov ? $('addRomAprov') : $('addRomPend')).checked || !jaRomaneada(n)));
-const ocultasAdd = aprov => (aprov ? estado.add.aprov : estado.add.pend).filter(n =>
-  jaRomaneada(n) && ((aprov ? $('addOutrasAprov') : $('addOutrasPend')).checked || !outraTranspRom(n))).length;
-const incluirItens = itens => {
-  estado.rom.itens.push(...itens);
-  marcarSujo();
-  desenharEditor();
-};
-
-$('btnAddNotas').onclick = () => {
-  estado.add = { aba: 'aprov', aprov: [], pend: [], selAprov: new Set(), selPend: new Set() };
-  $('tituloAddNotas').textContent = `Adicionar notas ao romaneio nº ${estado.rom.id} · Filial ${estado.rom.filial}`;
-  const hj = hoje();
-  $('addInicio').value = estado.rom.data && estado.rom.data < hj ? estado.rom.data : hj;
-  $('addFim').value = hj;
-  $('addEmiIni').value = $('addEmiFim').value = '';
-  $('addChaveLog').innerHTML = '';
-  $('addOutrasAprov').checked = $('addOutrasPend').checked = $('addRomAprov').checked = $('addRomPend').checked = false;
-  $('dlgAddNotas').showModal();
-  trocarAbaAdd('aprov');
-};
-$('btnFecharAddNotas').onclick = () => $('dlgAddNotas').close();
-document.querySelectorAll('#dlgAddNotas .aba').forEach(b => b.onclick = () => trocarAbaAdd(b.dataset.aba));
-
-function trocarAbaAdd(aba) {
-  estado.add.aba = aba;
-  document.querySelectorAll('#dlgAddNotas .aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba));
-  $('addAprov').hidden = aba !== 'aprov';
-  $('addPend').hidden = aba !== 'pend';
-  $('addChave').hidden = aba !== 'chave';
-  $('btnConfirmarAdd').hidden = aba === 'chave';
-  if (aba === 'aprov') carregarAddAprov();
-  if (aba === 'pend') carregarAddPend();
-  if (aba === 'chave') $('addChaveInput').focus();
-  atualizarContAdd();
-}
-
-const situacaoAdd = n => {
-  if (itemNoRomaneio(n)) return '<span class="tag ok">já neste romaneio</span>';
-  const o = outrosRomaneios(n);
-  const d = chaveDel(n.delivery);
-  const mesmaDel = d ? estado.rom.itens.filter(it => chaveDel(it.delivery) === d) : [];
-  return (o.length ? `<span class="tag aviso">já no romaneio nº ${o.join(', ')}</span>` : '') +
-    (mesmaDel.length ? ` <span class="tag tag-dup">delivery já neste romaneio (NF ${mesmaDel.map(it => esc(it.nf)).join(', ')})</span>` : '') +
-    tagTranspNota(n, estado.rom.transp);
-};
-$('addOutrasAprov').onchange = () => desenharAddAprov();
-$('addOutrasPend').onchange = () => desenharAddPend();
-$('addRomAprov').onchange = () => desenharAddAprov();
-$('addRomPend').onchange = () => desenharAddPend();
-
-async function carregarAddAprov() {
-  if (!['addInicio', 'addFim', 'addEmiIni', 'addEmiFim'].some(id => $(id).value)) {
-    estado.add.aprov = []; estado.add.selAprov = new Set(); return desenharAddAprov();
-  }
-  try {
-    const { notas } = await api(`/api/romaneio/disponiveis?filial=${encodeURIComponent(estado.rom.filial)}` +
-      `&inicio=${$('addInicio').value}&fim=${$('addFim').value}` +
-      `&emissao_inicio=${$('addEmiIni').value}&emissao_fim=${$('addEmiFim').value}`);
-    estado.add.aprov = notas;
-    // já vêm marcadas as que não estão em nenhum romaneio, como na criação
-    estado.add.selAprov = new Set(notas.filter(n => !itemNoRomaneio(n) && !outrosRomaneios(n).length && !outraTranspRom(n)).map(n => n.log_id));
-    desenharAddAprov();
-  } catch (e) { avisar(e.message, true); }
-}
-$('addInicio').onchange = carregarAddAprov;
-$('addFim').onchange = carregarAddAprov;
-$('addEmiIni').onchange = carregarAddAprov;
-$('addEmiFim').onchange = carregarAddAprov;
-
-function desenharAddAprov() {
-  const notas = juntarPorDelivery(visiveisAdd(true)), sel = estado.add.selAprov;
-  const repA = deliveriesRepetidas(notas);
-  avisoDupSelecao($('avisoDelAddAprov'), repA);
-  $('vazioAddAprov').hidden = notas.length > 0;
-  $('ocultasAddAprov').textContent = $('addRomAprov').checked ? '' : textoOcultas(ocultasAdd(true));
-  $('corpoAddAprov').innerHTML = notas.map(n => {
-    const ja = itemNoRomaneio(n);
-    return `<tr data-id="${n.log_id}" class="${sel.has(n.log_id) ? 'sel' : ''} ${ja ? 'suave' : ''} ${classeDup(n, notas, repA)}">
-      <td><input type="checkbox" ${sel.has(n.log_id) ? 'checked' : ''} ${ja ? 'disabled' : ''}></td>
-      <td><strong>${esc(n.nf)}</strong></td><td>${esc(n.serie)}</td><td>${n.emissao ? esc(dataEmissao(n.emissao_hora || n.emissao)) : '<span class="suave">—</span>'}</td>
-      <td>${esc(n.dest_nome)}${n.cidade ? `<br><span class="suave">${esc(n.cidade)}/${esc(n.uf)}</span>` : ''}</td>
-      <td>${n.delivery ? esc(n.delivery) + tagDup(n, repA) : '<span class="suave">—</span>'}</td>
-      <td class="num">${n.dados_completos ? fmtInt(n.volumes) : '<span class="suave">?</span>'}</td>
-      <td>${esc(data(n.data))} ${esc(n.hora)}</td><td>${situacaoAdd(n)}</td></tr>`;
-  }).join('');
-  $('corpoAddAprov').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = e => {
-    const id = Number(tr.dataset.id), n = notas.find(x => x.log_id === id);
-    if (itemNoRomaneio(n)) return;
-    sel.has(id) ? sel.delete(id) : sel.add(id);
-    desenharAddAprov();
-  });
-  const livres = notas.filter(n => !itemNoRomaneio(n));
-  $('addTodasAprov').checked = livres.length > 0 && livres.every(n => sel.has(n.log_id));
-  atualizarContAdd();
-}
-$('addTodasAprov').onchange = e => {
-  const livres = visiveisAdd(true).filter(n => !itemNoRomaneio(n));
-  estado.add.selAprov = new Set(e.target.checked ? livres.map(n => n.log_id) : []);
-  desenharAddAprov();
-};
-
-async function carregarAddPend() {
-  try {
-    const { notas } = await api('/api/romaneio/pendentes?filial=' + encodeURIComponent(estado.rom.filial));
-    estado.add.pend = notas;
-    estado.add.selPend = new Set(notas.filter(n => !itemNoRomaneio(n) && !outrosRomaneios(n).length && !outraTranspRom(n)).map(n => n.arquivo));
-    desenharAddPend();
-  } catch (e) { avisar(e.message, true); $('corpoAddPend').innerHTML = ''; }
-}
-
-function desenharAddPend() {
-  const notas = juntarPorDelivery(visiveisAdd(false)), sel = estado.add.selPend;
-  const repP = deliveriesRepetidas(notas);
-  avisoDupSelecao($('avisoDelAddPend'), repP);
-  $('vazioAddPend').hidden = notas.length > 0;
-  $('ocultasAddPend').textContent = $('addRomPend').checked ? '' : textoOcultas(ocultasAdd(false));
-  $('corpoAddPend').innerHTML = notas.map(n => {
-    const ja = itemNoRomaneio(n);
-    return `<tr data-arq="${esc(n.arquivo)}" class="${sel.has(n.arquivo) ? 'sel' : ''} ${ja ? 'suave' : ''} ${n.devolucao ? 'devolucao' : ''} ${classeDup(n, notas, repP)}">
-      <td><input type="checkbox" ${sel.has(n.arquivo) ? 'checked' : ''} ${ja ? 'disabled' : ''}></td>
-      <td><strong>${esc(n.nf)}</strong>${tagDevolucao(n)}</td><td>${esc(n.serie)}</td>
-      <td>${esc(n.dest_nome)}${n.cidade ? `<br><span class="suave">${esc(n.cidade)}/${esc(n.uf)}</span>` : ''}</td>
-      <td>${n.delivery ? esc(n.delivery) + tagDup(n, repP) : '<span class="suave">—</span>'}</td>
-      <td class="num">${fmtInt(n.volumes)}</td><td>${situacaoAdd(n)}</td></tr>`;
-  }).join('');
-  $('corpoAddPend').querySelectorAll('tr[data-arq]').forEach(tr => tr.onclick = () => {
-    const a = tr.dataset.arq, n = notas.find(x => x.arquivo === a);
-    if (itemNoRomaneio(n)) return;
-    sel.has(a) ? sel.delete(a) : sel.add(a);
-    desenharAddPend();
-  });
-  const livres = notas.filter(n => !itemNoRomaneio(n));
-  $('addTodasPend').checked = livres.length > 0 && livres.every(n => sel.has(n.arquivo));
-  atualizarContAdd();
-}
-$('addTodasPend').onchange = e => {
-  const livres = visiveisAdd(false).filter(n => !itemNoRomaneio(n));
-  estado.add.selPend = new Set(e.target.checked ? livres.map(n => n.arquivo) : []);
-  desenharAddPend();
-};
-
-function atualizarContAdd() {
-  const a = estado.add;
-  if (a.aba === 'chave') { $('contAddNotas').textContent = ''; return; }
-  const aprov = a.aba === 'aprov', sel = aprov ? a.selAprov : a.selPend, vis = visiveisAdd(aprov);
-  const n = vis.filter(x => sel.has(aprov ? x.log_id : x.arquivo)).length;
-  $('contAddNotas').textContent = `${n} de ${vis.length} nota(s) selecionada(s)`;
-  $('btnConfirmarAdd').disabled = n === 0;
-}
-
-$('btnConfirmarAdd').onclick = async () => {
-  const a = estado.add, aprov = a.aba === 'aprov';
-  const escolhidas = visiveisAdd(aprov).filter(n => aprov ? a.selAprov.has(n.log_id) : a.selPend.has(n.arquivo));
-  if (!escolhidas.length) return;
-  // repetidas entre as escolhidas ou com notas que já estão no romaneio
-  if (!confirmaDupSelecionadas([...escolhidas, ...estado.rom.itens.filter(it => escolhidas.some(n => chaveDel(n.delivery) &&
-      chaveDel(n.delivery) === chaveDel(it.delivery)))])) return;
-  const outras = escolhidas.filter(n => outrosRomaneios(n).length);
-  if (outras.length && !confirm(`${outras.length} nota(s) já estão em outro romaneio:\n\n` +
-      outras.map(n => `NF ${n.nf} (romaneio nº ${outrosRomaneios(n).join(', ')})`).join('\n') + '\n\nIncluir mesmo assim?')) return;
-  try {
-    const r = await api('/api/romaneio/itens', {
-      filial: estado.rom.filial,
-      log_ids: aprov ? escolhidas.map(n => n.log_id) : [],
-      arquivos: aprov ? [] : escolhidas.map(n => n.arquivo)
-    });
-    const novos = r.itens.filter(it => !itemNoRomaneio(it));
-    if (novos.length) incluirItens(novos);
-    (aprov ? a.selAprov : a.selPend).clear();
-    aprov ? desenharAddAprov() : desenharAddPend();
-    avisar(`${novos.length} nota(s) adicionada(s). Clique em Salvar para gravar e calcular o frete.` +
-           (r.ignorados.length ? ' Não incluídas: ' + r.ignorados.join('; ') : ''), r.ignorados.length > 0);
-  } catch (e) { avisar(e.message, true); }
-};
-
-// pela chave de acesso: o leitor digita a chave e envia Enter
-$('addChaveInput').onkeydown = async e => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  const lido = $('addChaveInput').value;
-  $('addChaveInput').value = '';
-  if (lido.trim()) await adicionarPorChave(lido);
-  $('addChaveInput').focus();
-};
-function logChave(html, erro = false) {
-  const li = document.createElement('li');
-  li.innerHTML = html;
-  if (erro) li.style.color = 'var(--vermelho)';
-  $('addChaveLog').prepend(li);
-}
-// procura a nota pela chave e a inclui no romaneio aberto. Devolve { tipo, r }:
-// 'invalida' | 'duplicada' | 'recusada' (já em outro romaneio e o usuário não confirmou) | 'incluida'
-async function incluirPorChave(lido) {
-  const chave = lido.replace(/\D/g, '');
-  if (chave.length !== 44) return { tipo: 'invalida', chave };
-  const nf = String(Number(chave.slice(25, 34))), serie = String(Number(chave.slice(22, 25)));
-  if (itemNoRomaneio({ chave, nf, serie })) return { tipo: 'duplicada', r: { item: { nf } } };
-  const r = await api(`/api/romaneio/nota-chave?filial=${encodeURIComponent(estado.rom.filial)}&chave=${chave}`);
-  if (outraTranspRom(r) && !confirm(`A NF ${r.item.nf} é da transportadora ${r.transp_nome}, mas este romaneio é da ` +
-      `${nomeTransp(estado.rom.transp)}.\n\nIncluir mesmo assim? (ex.: carta de correção trocando a transportadora)`)) {
-    return { tipo: 'recusada', r, msg: `NF ${r.item.nf} não incluída (transportadora ${r.transp_nome}).` };
-  }
-  const outros = outrosRomaneios(r);
-  if (outros.length && !confirm(`A NF ${r.item.nf} já está no romaneio nº ${outros.join(', ')}.\n\nIncluir mesmo assim?`)) {
-    return { tipo: 'recusada', r, msg: `NF ${r.item.nf} não incluída (já no romaneio nº ${outros.join(', ')}).` };
-  }
-  incluirItens([r.item]);
-  return { tipo: 'incluida', r };
-}
-const origemChave = { aprovada: 'aprovada', pendente: 'pendente na pasta (não aprovada)' };
-
-async function adicionarPorChave(lido) {
-  try {
-    const x = await incluirPorChave(lido);
-    const r = x.r;
-    if (x.tipo === 'invalida') { tocarAlerta(true); return logChave(`Leitura inválida (${x.chave.length} dígitos): a chave tem 44.`, true); }
-    if (x.tipo === 'duplicada') { tocarAlerta(true); return logChave(`NF <strong>${esc(r.item.nf)}</strong> já está neste romaneio.`, true); }
-    if (x.tipo === 'recusada') return logChave(esc(x.msg), true);
-    if (r.origem === 'manual') {
-      logChave(`NF <strong>${esc(r.item.nf)}</strong> incluída <strong>sem dados do XML</strong> (não achei nas aprovadas nem na pasta): preencha delivery e volumes.`, true);
-    } else if (!r.dados_completos) {
-      logChave(`NF <strong>${esc(r.item.nf)}</strong> incluída (${origemChave[r.origem]}), mas o XML não está mais disponível: preencha delivery e volumes.`, true);
-    } else {
-      logChave(`NF <strong>${esc(r.item.nf)}</strong> incluída (${origemChave[r.origem]}).`);
-    }
-  } catch (e) { logChave(esc(e.message), true); }
-}
-
-$('romTranspSel').onchange = () => {
-  estado.rom.transp = $('romTranspSel').value;
-  marcarSujo();
-  avisar('Transportadora alterada: salve para recalcular o frete com as tabelas dela.');
-};
-
-async function salvarRomaneio() {
-  const r = estado.rom;
-  const campos = ['nf', 'serie', 'chave', 'delivery', 'volumes', 'volumes_auto', 'obs', 'grupo_chave',
-                  'emit_doc', 'data_emissao', 'dest_doc', 'dest_nome', 'endereco', 'cidade', 'uf', 'cmun', 'peso', 'valor_nf'];
-  await api('/api/romaneio/salvar', {
-    id: r.id, data: r.data, transp: r.transp, grupos_cte: r.cte, grupos_ajustes: r.ajustes,
-    itens: r.itens.map(it => Object.fromEntries(campos.map(c => [c, it[c] ?? null])))
-  });
-  // o servidor reagrupa e reordena: recarrega para a tela ficar igual ao documento
-  const novo = await api('/api/romaneio?id=' + r.id);
-  estado.rom = prepararRom(novo);
-  desenharEditor();
-  marcarSujo(false);
-}
-
-$('btnRecalcFrete').onclick = async () => {
-  try { await salvarRomaneio(); avisar('Frete recalculado com as tabelas atuais.'); } catch (e) { avisar(e.message, true); }
-};
-
-$('btnSalvarRom').onclick = async () => {
-  try { await salvarRomaneio(); avisar('Romaneio salvo.'); } catch (e) { avisar(e.message, true); }
-};
+const pctTxt = v => v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + '%';
+const kgTxt = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const reais = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // baixa um arquivo gerado pelo servidor (PDF/Excel) mostrando o erro, se houver
 async function baixarArquivo(endereco, formato, padrao) {
@@ -2839,247 +521,6 @@ async function baixarArquivo(endereco, formato, padrao) {
   avisar(`${nome} baixado.`);
 }
 
-async function baixarRomaneio(id, formato) {
-  try {
-    // no editor, salva antes para o documento sair igual à tela
-    if (telaAtual() === 'telaEditor' && estado.rom?.id === id && estado.romSujo) await salvarRomaneio();
-    await baixarArquivo(`/api/romaneio/arquivo?id=${id}&formato=${formato}`, formato, 'romaneio');
-  } catch (e) { avisar(e.message, true); }
-}
-
-async function baixarRelatorioFrete(id, formato) {
-  try {
-    if (telaAtual() === 'telaEditor' && estado.rom?.id === id && estado.romSujo) await salvarRomaneio();
-    await baixarArquivo(`/api/relatorio/frete/romaneio?id=${id}&formato=${formato}`, formato, 'frete');
-  } catch (e) { avisar(e.message, true); }
-}
-$('btnPdf').onclick = () => baixarRomaneio(estado.rom.id, 'pdf');
-$('btnXlsx').onclick = () => baixarRomaneio(estado.rom.id, 'xlsx');
-$('btnFretePdf').onclick = () => baixarRelatorioFrete(estado.rom.id, 'pdf');
-$('btnFreteXlsx').onclick = () => baixarRelatorioFrete(estado.rom.id, 'xlsx');
-
-async function excluirRomaneio(id) {
-  if (!confirm(`Excluir o romaneio nº ${id}?\n\nEsta ação não pode ser desfeita.`)) return;
-  try {
-    await api('/api/romaneio/excluir', { id });
-    avisar(`Romaneio nº ${id} excluído.`);
-    estado.romSujo = false;
-    mostrarRomaneios();
-  } catch (e) { avisar(e.message, true); }
-}
-$('btnExcluirRom').onclick = () => excluirRomaneio(estado.rom.id);
-
-$('btnRom').onclick = mostrarRomaneios;
-$('btnVoltarRom').onclick = mostrarFiliais;
-$('btnVoltarEditor').onclick = mostrarRomaneios;
-
-// ---------- importar deliveries ----------
-$('btnImportar').onclick = () => {
-  if (!estado.rom.itens.length) return avisar('O romaneio não tem notas.', true);
-  $('arqPlanilha').value = '';
-  $('mapeamento').hidden = true;
-  $('btnAplicarPlanilha').disabled = true;
-  estado.planilha = null;
-  $('dlgPlanilha').showModal();
-};
-$('btnFecharPlanilha').onclick = () => $('dlgPlanilha').close();
-
-$('arqPlanilha').onchange = async () => {
-  const arq = $('arqPlanilha').files[0];
-  if (!arq) return;
-  try {
-    const resp = await fetch('/api/planilha?nome=' + encodeURIComponent(arq.name), {
-      method: 'POST', headers: { 'X-Requested-With': 'etiquetas' }, body: arq
-    });
-    const p = await resp.json();
-    if (!resp.ok) throw new Error(p.erro);
-    estado.planilha = p;
-    const opcoes = '<option value="">Selecione...</option>' + p.cabecalhos.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join('');
-    $('colNf').innerHTML = opcoes;
-    $('colDel').innerHTML = opcoes;
-    if (p.col_nf != null) $('colNf').value = p.col_nf;
-    if (p.col_delivery != null) $('colDel').value = p.col_delivery;
-    $('infoPlanilha').textContent = `${p.nome} · ${fmtInt(p.total)} linha(s). Indique qual coluna tem a nota fiscal e qual tem o delivery:`;
-    $('mapeamento').hidden = false;
-    desenharInfoMapa();
-    desenharAmostra();
-  } catch (e) {
-    $('mapeamento').hidden = true;
-    avisar(e.message, true);
-  }
-};
-
-function desenharInfoMapa() {
-  const p = estado.planilha, m = p.mapeamento_salvo;
-  const nomes = m ? `nota fiscal = "${esc(m.nf)}", delivery = "${esc(m.delivery)}"` : '';
-  if (m && p.automatico) {
-    $('infoMapa').innerHTML = `<span class="tag ok">✓ mapeado automaticamente</span> pelo mapeamento salvo (${nomes}). ` +
-      `<button type="button" class="link" id="lnkEsquecer">Esquecer mapeamento</button>`;
-  } else if (m) {
-    $('infoMapa').innerHTML = `<span class="tag aviso">mapeamento salvo não encontrado</span> Esta planilha não tem as colunas salvas (${nomes}). ` +
-      `<button type="button" class="link" id="lnkEsquecer">Esquecer mapeamento</button>`;
-  } else {
-    $('infoMapa').textContent = 'Nenhum mapeamento salvo ainda.';
-  }
-  // marca "salvar" quando ainda não há mapeamento salvo ou o salvo não serve para esta planilha
-  $('salvarMapa').checked = !p.automatico;
-  const lnk = $('lnkEsquecer');
-  if (lnk) lnk.onclick = async () => {
-    try {
-      await api('/api/planilha/esquecer', {});
-      p.mapeamento_salvo = null; p.automatico = false;
-      desenharInfoMapa();
-      avisar('Mapeamento esquecido.');
-    } catch (e) { avisar(e.message, true); }
-  };
-}
-
-function desenharAmostra() {
-  const p = estado.planilha;
-  const cn = $('colNf').value, cd = $('colDel').value;
-  const cls = i => String(i) === cn ? 'col-nf' : String(i) === cd ? 'col-del' : '';
-  $('amostra').innerHTML =
-    '<thead><tr>' + p.cabecalhos.map((c, i) => `<th class="${cls(i)}">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
-    p.amostra.map(l => '<tr style="cursor:default">' + p.cabecalhos.map((_, i) => `<td class="${cls(i)}">${esc(l[i] ?? '')}</td>`).join('') + '</tr>').join('') +
-    '</tbody>';
-  $('btnAplicarPlanilha').disabled = cn === '' || cd === '' || cn === cd;
-}
-$('colNf').onchange = desenharAmostra;
-$('colDel').onchange = desenharAmostra;
-
-$('btnAplicarPlanilha').onclick = async () => {
-  const itens = estado.rom.itens;
-  try {
-    const r = await api('/api/planilha/aplicar', {
-      token: estado.planilha.token, col_nf: Number($('colNf').value), col_delivery: Number($('colDel').value),
-      nfs: itens.map(it => it.nf), salvar_mapeamento: $('salvarMapa').checked
-    });
-    const substituir = $('substituirDel').checked;
-    let achadas = 0, preenchidas = 0;
-    itens.forEach(it => {
-      const d = r.deliveries[it.nf];
-      it._marcada = !!d;
-      if (!d) return;
-      achadas++;
-      if (!String(it.delivery || '').trim() || substituir) {
-        if (it.delivery !== d) preenchidas++;
-        it.delivery = d;
-      }
-    });
-    $('dlgPlanilha').close();
-    if (preenchidas) marcarSujo();
-    desenharEditor();
-    const semDelivery = itens.filter(it => !String(it.delivery || '').trim()).length;
-    avisar(`${achadas} de ${itens.length} nota(s) encontradas na planilha; ${preenchidas} delivery(s) preenchido(s).` +
-           (semDelivery ? `\n${semDelivery} nota(s) continuam sem delivery (em amarelo).` : '\nTodas as notas têm delivery.') +
-           ($('salvarMapa').checked ? '\nMapeamento de colunas salvo.' : ''), false);
-  } catch (e) { avisar(e.message, true); }
-};
-
-// ---------- aparência (transportadora e logos) ----------
-$('btnAparencia').onclick = async () => {
-  await carregarAparencia();
-  $('dlgAparencia').showModal();
-};
-$('btnFecharAparencia').onclick = () => $('dlgAparencia').close();
-
-async function carregarAparencia() {
-  try {
-    const c = await api('/api/romaneio/config');
-    document.querySelectorAll('.slot').forEach(slot => {
-      const tipo = slot.dataset.tipo;
-      const logos = c.logos.filter(l => l.tipo === tipo);
-      const max = tipo === 'parceiro' ? c.max_parceiros : 1;
-      slot.querySelector('.previews').innerHTML =
-        logos.map(l => `<div class="logo-card"><img src="/api/logo?id=${l.id}" alt="${esc(l.nome)}">
-          <button class="perigo" data-excluir="${l.id}">Remover</button></div>`).join('') +
-        (logos.length < max ? `<button class="logo-add" data-tipo="${tipo}">+ ${logos.length && tipo !== 'parceiro' ? 'Trocar' : 'Escolher imagem'}</button>`
-                            : tipo !== 'parceiro' ? `<button class="logo-add" data-tipo="${tipo}" style="min-height:auto">Trocar imagem</button>` : '');
-    });
-    document.querySelectorAll('#dlgAparencia [data-excluir]').forEach(b => b.onclick = async () => {
-      try { await api('/api/romaneio/logo/excluir', { id: Number(b.dataset.excluir) }); carregarAparencia(); }
-      catch (e) { avisar(e.message, true); }
-    });
-    document.querySelectorAll('#dlgAparencia .logo-add').forEach(b => b.onclick = () => {
-      estado.tipoLogo = b.dataset.tipo;
-      $('arqLogo').value = '';
-      $('arqLogo').click();
-    });
-  } catch (e) { avisar(e.message, true); }
-}
-
-$('arqLogo').onchange = async () => {
-  const arq = $('arqLogo').files[0];
-  if (!arq) return;
-  try {
-    const resp = await fetch(`/api/romaneio/logo?tipo=${estado.tipoLogo}&nome=${encodeURIComponent(arq.name)}`, {
-      method: 'POST', headers: { 'X-Requested-With': 'etiquetas' }, body: arq
-    });
-    const r = await resp.json();
-    if (!resp.ok) throw new Error(r.erro);
-    avisar('Logo salvo.');
-    carregarAparencia();
-  } catch (e) { avisar(e.message, true); }
-};
-
-// ---------- cadastro de transportadoras (nome e logo no romaneio) ----------
-$('btnTransportadoras').onclick = async () => { await desenharTransps(); $('dlgTransportadoras').showModal(); };
-$('btnFecharTransps').onclick = () => { $('dlgTransportadoras').close(); carregarRomaneios(); };
-
-async function desenharTransps() {
-  try {
-    const ts = await carregarTransps();
-    const legado = ts.find(t => t.legado);
-    $('avisoLegado').innerHTML = legado ? `<div class="aviso" style="margin:0 0 12px">
-        <strong>${esc(legado.nome)}</strong> veio da versão anterior (nome e logo de Aparência) e ainda não tem CNPJ.
-        Informe o CNPJ da transportadora para juntar com o cadastro dela (romaneios, nome e logo passam para ela):
-        <div class="linha" style="margin-top:8px;flex-wrap:nowrap">
-          <input type="text" id="cnpjLegado" placeholder="CNPJ ou CNPJ raiz (8 dígitos)" style="max-width:260px">
-          <button class="primario" id="btnVincularLegado">Vincular</button></div></div>` : '';
-    if (legado) $('btnVincularLegado').onclick = async () => {
-      try {
-        await api('/api/transportadora/salvar', { raiz: 'LEGADO', nova_raiz: $('cnpjLegado').value });
-        avisar('Transportadora vinculada.');
-        desenharTransps();
-      } catch (e) { avisar(e.message, true); }
-    };
-    $('corpoTransps').innerHTML = ts.length ? ts.map(t => `<tr style="cursor:default" data-raiz="${esc(t.raiz)}">
-        <td>${t.legado ? '<span class="tag aviso">sem CNPJ</span>' : fmtRaiz(t.raiz)}</td>
-        <td><input data-nome value="${esc(t.nome)}" maxlength="60"></td>
-        <td><div class="linha" style="gap:6px;flex-wrap:nowrap">
-          ${t.tem_logo ? `<img src="/api/transportadora/logo?raiz=${encodeURIComponent(t.raiz)}&v=${Date.now()}" alt="" style="max-height:34px;max-width:110px">` : '<span class="suave">—</span>'}
-          <button data-logo style="padding:2px 8px;font-size:12px">${t.tem_logo ? 'Trocar' : 'Escolher'}</button>
-          ${t.tem_logo ? '<button data-sem-logo class="perigo" style="padding:2px 8px;font-size:12px">Remover</button>' : ''}</div></td>
-        <td class="num">${fmtInt(t.romaneios)}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="suave">Nenhuma transportadora ainda. Elas entram sozinhas quando aparecem nos XMLs das notas pendentes.</td></tr>';
-    $('corpoTransps').querySelectorAll('tr[data-raiz]').forEach(tr => {
-      const raiz = tr.dataset.raiz;
-      tr.querySelector('[data-nome]').onchange = async e => {
-        try { await api('/api/transportadora/salvar', { raiz, nome: e.target.value }); avisar('Nome salvo.'); await carregarTransps(); }
-        catch (err) { avisar(err.message, true); }
-      };
-      tr.querySelector('[data-logo]').onclick = () => { estado.raizLogo = raiz; $('arqLogoTransp').value = ''; $('arqLogoTransp').click(); };
-      const sem = tr.querySelector('[data-sem-logo]');
-      if (sem) sem.onclick = async () => {
-        try { await api('/api/transportadora/logo/excluir', { raiz }); desenharTransps(); } catch (e) { avisar(e.message, true); }
-      };
-    });
-  } catch (e) { avisar(e.message, true); }
-}
-$('arqLogoTransp').onchange = async () => {
-  const arq = $('arqLogoTransp').files[0];
-  if (!arq) return;
-  try {
-    const resp = await fetch(`/api/transportadora/logo?raiz=${encodeURIComponent(estado.raizLogo)}`, {
-      method: 'POST', headers: { 'X-Requested-With': 'etiquetas' }, body: arq
-    });
-    const r = await resp.json();
-    if (!resp.ok) throw new Error(r.erro);
-    avisar('Logo salvo.');
-    desenharTransps();
-  } catch (e) { avisar(e.message, true); }
-};
-
 // =====================================================================
 // FRETE: cadastro de tabelas de frete
 // =====================================================================
@@ -3091,12 +532,12 @@ const UNIDADE = { fixo: 'R$', kg: 'R$/kg', pct_valor: '%', fracao_kg: 'R$/fraç�
 const numTela = v => v == null || v === '' ? '' : String(v).replace('.', ',');
 
 async function mostrarFrete() {
-  if (!mostrarTela('telaFrete')) return;
   $('freteLista').hidden = false;
   $('freteEditor').hidden = true;
-  $('freteRel').hidden = true;
   $('freteAud').hidden = true;
-  $('btnVoltarFrete').textContent = '← Filiais';
+  $('btnVoltarFrete').hidden = true;
+  $('btnFrete').setAttribute('aria-current', 'page');
+  $('btnAuditoria').removeAttribute('aria-current');
   $('botoesListaFrete').hidden = false;
   $('tituloFrete').textContent = 'Tabelas de frete';
   try {
@@ -3110,7 +551,7 @@ async function mostrarFrete() {
         <td>${esc(data(t.vig_inicio))} ${t.vig_fim ? 'a ' + esc(data(t.vig_fim)) : 'em diante'}</td>
         <td class="num">${t.destinos}</td><td class="num">${t.taxas}</td>
         <td>${t.vigente ? '<span class="tag ok">vigente</span>' : '<span class="tag">fora da vigência</span>'}</td>
-        <td><div class="acoes-rom">
+        <td><div class="acoes-tabela">
           <button data-acao="editar" data-id="${t.id}">Editar</button>
           <button data-acao="duplicar" data-id="${t.id}" title="Cópia com vigência a partir de hoje, para reajuste">Duplicar</button>
           <button data-acao="excluir" data-id="${t.id}" class="perigo">Excluir</button>
@@ -3122,17 +563,20 @@ async function mostrarFrete() {
       try {
         if (b.dataset.acao === 'editar') return abrirTabelaFrete(id);
         if (b.dataset.acao === 'duplicar') { const r = await api('/api/frete/tabela/duplicar', { id }); avisar('Cópia criada.'); return abrirTabelaFrete(r.id); }
-        if (!confirm('Excluir esta tabela de frete?\n\nRomaneios já calculados mantêm os valores até serem recalculados.')) return;
+        if (!confirm('Excluir esta tabela de frete?\n\nAuditorias já calculadas mantêm os valores até serem recalculados.')) return;
         await api('/api/frete/tabela/excluir', { id }); avisar('Tabela excluída.'); mostrarFrete();
       } catch (e) { avisar(e.message, true); }
     });
   } catch (e) { avisar(e.message, true); }
 }
 
-$('btnFrete').onclick = mostrarFrete;
-$('btnVoltarFrete').onclick = () => !$('freteAud').hidden ? (!$('audDetalhe').hidden ? mostrarAuditorias() : mostrarFrete())
-  : !$('freteRel').hidden ? mostrarFrete()
-  : $('freteEditor').hidden ? mostrarFiliais() : (confirm('Sair sem salvar a tabela?') && mostrarFrete());
+$('btnFrete').onclick = () => {
+  if ($('freteLista').hidden && ($('freteEditor').hidden || confirm('Sair sem salvar a tabela?'))) mostrarFrete();
+};
+$('btnVoltarFrete').onclick = () => {
+  if (!$('freteAud').hidden) mostrarAuditorias();
+  else if (confirm('Sair sem salvar a tabela?')) mostrarFrete();
+};
 
 // ---------- auditoria de CT-e (pós-fatura) ----------
 const AUD_STATUS = {
@@ -3154,12 +598,15 @@ const difCls = v => v > 0.0049 ? 'dif-mais' : v < -0.0049 ? 'dif-menos' : '';
 const numBR = v => Number(String(v).trim().replace(/\./g, '').replace(',', '.'));
 
 function telaAud(detalhe) {
-  ['freteLista', 'freteEditor', 'freteRel'].forEach(id => $(id).hidden = true);
+  ['freteLista', 'freteEditor'].forEach(id => $(id).hidden = true);
+  $('btnAuditoria').setAttribute('aria-current', 'page');
+  $('btnFrete').removeAttribute('aria-current');
   $('botoesListaFrete').hidden = true;
   $('freteAud').hidden = false;
   $('audLista').hidden = detalhe;
   $('audDetalhe').hidden = !detalhe;
-  $('btnVoltarFrete').textContent = detalhe ? '← Auditorias' : '← Frete';
+  $('btnVoltarFrete').hidden = !detalhe;
+  $('btnVoltarFrete').textContent = '← Auditorias';
 }
 
 async function mostrarAuditorias() {
@@ -3180,7 +627,7 @@ async function mostrarAuditorias() {
         <td class="num">${r ? brl(r.cobrado_calculados) : '—'}</td><td class="num">${r ? brl(r.esperado) : '—'}</td>
         <td class="num ${r ? difCls(r.diferenca) : ''}">${r ? difTxt(r.diferenca) : '—'}</td>
         <td>${!r ? '' : div || r.perda_agrupamento > 0 ? `<span class="tag ruim">${div} com diferença${r.perda_agrupamento > 0 ? ' · agrupar' : ''}</span>` : '<span class="tag ok">confere</span>'}</td>
-        <td><div class="acoes-rom"><button data-excluir="${a.id}" class="perigo">Excluir</button></div></td></tr>`;
+        <td><div class="acoes-tabela"><button data-excluir="${a.id}" class="perigo">Excluir</button></div></td></tr>`;
     }).join('') : '<tr><td colspan="8" class="suave" style="text-align:center;padding:20px">Nenhuma auditoria ainda.</td></tr>';
     $('audAnteriores').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = ev => {
       if (ev.target.dataset.excluir) return;
@@ -3238,7 +685,10 @@ function resumoEnvio(t) {
   return partes.join(' · ');
 }
 
-$('btnAuditoria').onclick = mostrarAuditorias;
+$('btnAuditoria').onclick = () => {
+  if (!$('freteAud').hidden && $('audDetalhe').hidden) return;
+  if ($('freteEditor').hidden || confirm('Sair sem salvar a tabela?')) mostrarAuditorias();
+};
 $('audEscolher').onclick = () => $('audArquivos').click();
 $('audArquivos').onchange = () => { juntarArquivos($('audArquivos').files); $('audArquivos').value = ''; };
 const areaAud = $('audArea');
@@ -3569,8 +1019,8 @@ const urlExportAud = f => `/api/auditoria/exportar?id=${estado.aud.auditoria.id}
 $('audPdf').onclick = () => baixarArquivo(urlExportAud('pdf'), 'pdf', 'auditoria').catch(e => avisar(e.message, true));
 $('audXlsx').onclick = () => baixarArquivo(urlExportAud('xlsx'), 'xlsx', 'auditoria').catch(e => avisar(e.message, true));
 // lembra a escolha neste computador
-try { $('audComMemoria').checked = localStorage.getItem('audComMemoria') !== '0'; } catch (e) {}
-$('audComMemoria').onchange = () => { try { localStorage.setItem('audComMemoria', $('audComMemoria').checked ? '1' : '0'); } catch (e) {} };
+try { $('audComMemoria').checked = localStorage.getItem('audComMemoria') !== '0'; } catch {}
+$('audComMemoria').onchange = () => { try { localStorage.setItem('audComMemoria', $('audComMemoria').checked ? '1' : '0'); } catch {} };
 
 // ---------- insights e filtros da auditoria ----------
 const taxaChave = p => p.calculado || `${p.cobrado} (só no CT-e)`;
@@ -3907,85 +1357,13 @@ $('audFDest').onchange = () => filtrarAud({ dest: $('audFDest').value });
 let timerBuscaAud;
 $('audFBusca').oninput = () => { clearTimeout(timerBuscaAud); timerBuscaAud = setTimeout(() => filtrarAud({ busca: $('audFBusca').value }), 200); };
 $('audFLimpar').onclick = () => filtrarAud({ status: 'todos', taxa: '', dest: '', busca: '' });
-const insVisivel = () => { try { return localStorage.getItem('audGraficos') !== '0'; } catch (e) { return true; } };
+const insVisivel = () => { try { return localStorage.getItem('audGraficos') !== '0'; } catch { return true; } };
 function aplicarInsVisivel() {
   $('audGraficos').hidden = !insVisivel();
   $('audInsToggle').textContent = insVisivel() ? 'Ocultar gráficos' : 'Mostrar gráficos';
 }
-$('audInsToggle').onclick = () => { try { localStorage.setItem('audGraficos', insVisivel() ? '0' : '1'); } catch (e) {} aplicarInsVisivel(); };
+$('audInsToggle').onclick = () => { try { localStorage.setItem('audGraficos', insVisivel() ? '0' : '1'); } catch {} aplicarInsVisivel(); };
 
-// ---------- relatório de frete por período ----------
-const pctTxt = v => v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + '%';
-const kgTxt = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const reais = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-$('btnRelFrete').onclick = () => {
-  $('freteLista').hidden = true;
-  $('botoesListaFrete').hidden = true;
-  $('freteRel').hidden = false;
-  $('tituloFrete').textContent = 'Relatório de frete por período';
-  if (!$('relInicio').value) {
-    const h = hoje();
-    $('relInicio').value = h.slice(0, 8) + '01';  // do dia 1º do mês até hoje
-    $('relFim').value = h;
-  }
-  carregarRelFrete();
-};
-['relInicio', 'relFim', 'relFilial', 'relTransp'].forEach(id => $(id).onchange = carregarRelFrete);
-
-const paramsRel = () => `inicio=${$('relInicio').value}&fim=${$('relFim').value}&filial=${encodeURIComponent($('relFilial').value)}` +
-  `&transp=${encodeURIComponent($('relTransp').value || '*')}`;
-
-async function carregarRelFrete() {
-  if (!$('relInicio').value || !$('relFim').value) return;
-  try {
-    const d = await api('/api/relatorio/frete/geral?' + paramsRel());
-    const sel = $('relFilial').value;
-    $('relFilial').innerHTML = '<option value="">Todas</option>' + d.filiais.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
-    $('relFilial').value = d.filiais.includes(sel) ? sel : '';
-    const selT = $('relTransp').value || '*';
-    $('relTransp').innerHTML = '<option value="*">Todas</option>' +
-      d.transportadoras.map(t => `<option value="${esc(t.chave)}">${esc(t.nome)}</option>`).join('');
-    $('relTransp').value = d.transportadoras.some(t => t.chave === selT) ? selT : '*';
-    $('relRetencao').textContent = d.dias_historico ? `Romaneios ficam guardados ${d.dias_historico} dias.` : '';
-    const t = d.totais;
-    const kpi = (rot, val, sub = '') => `<div class="kpi"><span>${rot}</span><strong>${val}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
-    $('relKpis').innerHTML =
-      kpi('Frete total', brl(t.total), `sem ICMS ${brl(t.frete_sem_icms)} · ICMS ${brl(t.icms)}`) +
-      kpi('Frete / valor das NFs', pctTxt(t.pct_nf), `NFs ${brl(t.valor_nf)}`) +
-      kpi('Frete por kg', t.por_kg ? brl(t.por_kg) : '—', `${kgTxt(t.peso)} kg`) +
-      kpi('CT-e', fmtInt(t.ctes), `${t.romaneios} romaneio(s) · média ${t.media_cte ? brl(t.media_cte) : '—'}`);
-    const pend = Object.entries(d.pendentes || {});
-    $('relPendentes').innerHTML = pend.length
-      ? `<p class="aviso">${t.ctes_pendentes} CT-e sem frete calculado (fora dos totais): ${pend.map(([m, q]) => `${q} ${esc(m)}`).join(' · ')}.</p>` : '';
-    $('relRomaneios').innerHTML = d.por_romaneio.length ? d.por_romaneio.map(r => `
-      <tr data-id="${r.id}" title="Abrir o romaneio">
-        <td><strong>${r.id}</strong></td><td>${esc(data(r.data))}</td><td>${esc(r.filial)}</td>
-        <td class="num">${r.ctes}${r.ctes_pendentes ? ` <span class="tag aviso">${r.ctes_pendentes} s/ cálc.</span>` : ''}</td>
-        <td class="num">${r.notas}</td><td class="num">${kgTxt(r.peso)}</td><td class="num">${brl(r.valor_nf)}</td>
-        <td class="num"><strong>${brl(r.total)}</strong></td><td class="num">${pctTxt(r.pct_nf)}</td><td class="num">${r.por_kg ? reais(r.por_kg) : '—'}</td>
-      </tr>`).join('') : '<tr><td colspan="10" class="suave" style="text-align:center;padding:16px">Nenhum romaneio no período.</td></tr>';
-    $('relRomaneios').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => abrirRomaneio(Number(tr.dataset.id)));
-    $('relDestinos').innerHTML = d.por_destino.length ? d.por_destino.map(x => `
-      <tr style="cursor:default"><td>${esc(x.uf)}</td><td>${esc(x.destino)}</td><td class="num">${x.ctes}</td><td class="num">${kgTxt(x.peso)}</td>
-        <td class="num">${brl(x.valor_nf)}</td><td class="num"><strong>${brl(x.total)}</strong></td><td class="num">${pctTxt(x.pct_nf)}</td>
-        <td class="num">${x.por_kg ? reais(x.por_kg) : '—'}</td><td class="num">${brl(x.media_cte)}</td></tr>`).join('')
-      : '<tr><td colspan="9" class="suave" style="text-align:center;padding:16px">Nenhum CT-e com frete calculado.</td></tr>';
-    // composição: barras horizontais, uma cor (mesmo padrão do dashboard)
-    const comp = Object.entries(d.composicao || {}).sort((a, b) => b[1] - a[1]);
-    const max = Math.max(1, ...comp.map(c => c[1]));
-    $('relComposicao').innerHTML = comp.length ? comp.map(([nome, v]) => `
-      <div class="barra-motivo" title="${esc(nome)}: ${brl(v)}">
-        <span class="nome">${esc(nome)}</span>
-        <div class="trilho"><div class="valor-barra" style="width:${(100 * v / max).toFixed(1)}%"></div></div>
-        <span class="qtd">${brl(v)}<small>${pctTxt(t.frete_sem_icms ? 100 * v / t.frete_sem_icms : null)}</small></span>
-      </div>`).join('') + `<p class="suave" style="margin:8px 0 0">Percentuais sobre o frete sem ICMS (${brl(t.frete_sem_icms)}).</p>`
-      : '<p class="suave">Sem frete calculado no período.</p>';
-  } catch (e) { avisar(e.message, true); }
-}
-
-$('btnRelPdf').onclick = () => baixarArquivo('/api/relatorio/frete/geral?formato=pdf&' + paramsRel(), 'pdf', 'frete').catch(e => avisar(e.message, true));
-$('btnRelXlsx').onclick = () => baixarArquivo('/api/relatorio/frete/geral?formato=xlsx&' + paramsRel(), 'xlsx', 'frete').catch(e => avisar(e.message, true));
 $('btnCancelarFrete').onclick = () => confirm('Descartar as alterações desta tabela?') && mostrarFrete();
 $('btnModeloSM').onclick = async () => {
   try { const r = await api('/api/frete/modelo-sao-miguel', {}); avisar('Tabela criada. Complete as cidades de SP1 a SP4 e as alíquotas de ICMS.'); abrirTabelaFrete(r.id); }
@@ -4014,6 +1392,8 @@ function editarTabelaFrete(t, cat) {
   $('ftFatorCub').oninput = () => r.cubagem.fator = $('ftFatorCub').value;
   $('freteLista').hidden = true;
   $('freteEditor').hidden = false;
+  $('btnVoltarFrete').textContent = '← Tabelas';
+  $('btnVoltarFrete').hidden = false;
   $('botoesListaFrete').hidden = true;
   $('tituloFrete').textContent = t.id ? 'Editar tabela de frete' : 'Nova tabela de frete';
   document.querySelectorAll('[data-ft]').forEach(inp => {
@@ -4053,7 +1433,7 @@ function editarTabelaFrete(t, cat) {
     $('ftRotuloUfs').textContent = rota ? 'Alíquota interna por UF: CT-e que começa e termina na mesma UF (vence a padrão)'
       : 'Alíquota por UF de destino do CT-e (vence a padrão)';
     $('ftAjudaRegra').textContent = rota
-      ? 'Pela rota: mesma UF = alíquota interna da UF; UFs diferentes = interestadual (em branco: 12%, ou 7% saindo de S/SE, menos ES, para N/NE/CO/ES). No romaneio a origem é a "UF de origem" da tabela.'
+      ? 'Pela rota: mesma UF = alíquota interna da UF; UFs diferentes = interestadual (em branco: 12%, ou 7% saindo de S/SE, menos ES, para N/NE/CO/ES).'
       : 'Pela UF de destino: usa a alíquota da UF onde o CT-e termina.';
   };
   $('ftIcmsRegra').onchange = () => { r.icms.regra = $('ftIcmsRegra').value; ajustarRegra(); };
@@ -4344,137 +1724,19 @@ $('btnSimular').onclick = async () => {
   } catch (e) { $('simResultado').innerHTML = ''; avisar(e.message, true); }
 };
 
-// =====================================================================
-// CIDADES NÃO ATENDIDAS: alerta sonoro e cadastro
-// =====================================================================
-const somLigado = () => { try { return localStorage.getItem('somAlerta') !== '0'; } catch (e) { return true; } };
-$('somAlerta').checked = somLigado();
-$('somAlerta').onchange = () => { try { localStorage.setItem('somAlerta', $('somAlerta').checked ? '1' : '0'); } catch (e) {} };
-
-let audioCtx = null, alertaPendente = false;
-// toca três bipes curtos (gerados pelo navegador, sem arquivo de som)
-function tocarAlerta(forcar = false) {
-  if (!forcar && !somLigado()) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') {
-      // o navegador só libera som depois de um clique na página: toca no próximo clique
-      audioCtx.resume();
-      if (audioCtx.state === 'suspended') { alertaPendente = true; return; }
-    }
-    const t0 = audioCtx.currentTime;
-    [0, 0.22, 0.44].forEach((d, i) => {
-      const osc = audioCtx.createOscillator(), vol = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.value = i === 2 ? 660 : 880;
-      vol.gain.setValueAtTime(0.0001, t0 + d);
-      vol.gain.exponentialRampToValueAtTime(0.15, t0 + d + 0.02);
-      vol.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.18);
-      osc.connect(vol).connect(audioCtx.destination);
-      osc.start(t0 + d); osc.stop(t0 + d + 0.2);
-    });
-  } catch (e) { /* navegador sem suporte a som: fica só o aviso visual */ }
-}
-document.addEventListener('click', () => {
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  if (alertaPendente) { alertaPendente = false; setTimeout(() => tocarAlerta(), 50); }
-}, true);
-$('btnTestarSom').onclick = () => tocarAlerta(true);
-
-// alerta só uma vez por nota (não repete a cada atualização da lista)
-estado.alertadas = new Set();
-function alertarNovas(ids) {
-  const novas = ids.filter(id => !estado.alertadas.has(id));
-  ids.forEach(id => estado.alertadas.add(id));
-  if (novas.length) tocarAlerta();
-}
-
-// ---------- cadastro por filial ----------
-$('btnCidades').onclick = async () => {
-  $('tituloCidades').textContent = `Cidades não atendidas · Filial ${estado.filial}`;
-  ['cidCmun', 'cidNome', 'cidUf'].forEach(id => $(id).value = '');
-  // cidades das notas pendentes, para incluir sem precisar saber o código
-  const vistas = new Map();
-  estado.notas.filter(n => n.cmun).forEach(n => vistas.set(n.cmun, n));
-  $('selCidadeNota').innerHTML = '<option value="">Selecione uma cidade das notas pendentes...</option>' +
-    [...vistas.values()].sort((a, b) => (a.uf + a.cidade).localeCompare(b.uf + b.cidade))
-      .map(n => `<option value="${esc(n.cmun)}" data-nome="${esc(n.cidade)}" data-uf="${esc(n.uf)}">${esc(n.cidade)}/${esc(n.uf)} (${esc(n.cmun)})${n.bloqueada ? ' – já bloqueada' : ''}</option>`).join('');
-  try {
-    const { transportadoras } = await api('/api/transportadoras');
-    $('cidTransp').innerHTML = '<option value="">Todas as transportadoras (global da filial)</option>' +
-      transportadoras.filter(t => !t.legado).map(t => `<option value="${esc(t.raiz)}">Só ${esc(t.nome)} (${fmtRaiz(t.raiz)})</option>`).join('');
-  } catch (e) { avisar(e.message, true); }
-  await carregarCidades();
-  $('dlgCidades').showModal();
-};
-
-$('selCidadeNota').onchange = () => {
-  const op = $('selCidadeNota').selectedOptions[0];
-  if (!op || !op.value) return;
-  $('cidCmun').value = op.value;
-  $('cidNome').value = op.dataset.nome;
-  $('cidUf').value = op.dataset.uf;
-};
-
-async function carregarCidades() {
-  try {
-    const { cidades } = await api('/api/cidades?filial=' + encodeURIComponent(estado.filial));
-    $('tabCidades').innerHTML = '<thead><tr><th>Vale para</th><th>cMun</th><th>Cidade</th><th>UF</th><th></th></tr></thead><tbody>' +
-      (cidades.length ? cidades.map(c => `<tr style="cursor:default">
-        <td>${c.transportadora ? esc(c.transportadora_nome) : '<strong>Global</strong>'}</td>
-        <td>${esc(c.cmun)}</td><td>${esc(c.nome)}</td><td>${esc(c.uf)}</td>
-        <td style="text-align:right"><button class="perigo" data-id="${c.id}" style="padding:2px 8px;font-size:12px">Excluir</button></td>
-      </tr>`).join('') : '<tr><td colspan="5" class="suave">Nenhuma cidade cadastrada para esta filial.</td></tr>') + '</tbody>';
-    $('tabCidades').querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
-      try { await api('/api/cidades/excluir', { id: Number(b.dataset.id) }); await carregarCidades(); carregarNotas(); }
-      catch (e) { avisar(e.message, true); }
-    });
-  } catch (e) { avisar(e.message, true); }
-}
-
-$('formCidade').onsubmit = async e => {
-  e.preventDefault();
-  try {
-    await api('/api/cidades/incluir', { filial: estado.filial, cmun: $('cidCmun').value, nome: $('cidNome').value,
-                                        uf: $('cidUf').value, transportadora: $('cidTransp').value });
-    ['cidCmun', 'cidNome', 'cidUf'].forEach(id => $(id).value = '');
-    $('selCidadeNota').value = '';
-    avisar('Cidade incluída.');
-    await carregarCidades();
-    carregarNotas();
-  } catch (err) { avisar(err.message, true); }
-};
-$('btnFecharCidades').onclick = () => $('dlgCidades').close();
-
-$('btnVoltar').onclick = mostrarFiliais;
-$('btnAtualizar').onclick = () => carregarNotas();
-
-// atualiza sozinho a cada 30 segundos
-setInterval(() => {
-  if (document.querySelector('dialog[open]')) return;  // não atualiza com janela aberta
-  const tela = telaAtual();
-  if (tela === 'telaDash') carregarDash();
-  else if (tela === 'telaNotas' && estado.filial) carregarNotas();
-  else if (tela === 'telaFiliais') mostrarFiliais();
-  else if (tela === 'telaRom') carregarRomaneios();
-}, 30000);
-
-window.addEventListener('beforeunload', e => { if (estado.romSujo) { e.preventDefault(); e.returnValue = ''; } });
-
 // confere se app.py e index.html são da mesma versão (acontece quando só um dos arquivos foi trocado)
-const VERSAO_TELA = '2026.11.25-1';
+const VERSAO_TELA = '2026.11.25-2';
 fetch('/api/versao').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(v => {
   if (v.versao === VERSAO_TELA) return;
   const aviso = document.createElement('div');
   aviso.className = 'aviso';
   aviso.style.margin = '16px 24px 0';
   aviso.innerHTML = `<strong>Arquivos do programa desatualizados.</strong> A tela é da versão ${VERSAO_TELA}, mas o app.py é ` +
-    `${v.versao ? 'da versão ' + esc(v.versao) : 'de uma versão anterior'}. Substitua todos os arquivos (app.py, index.html, ` +
-    `romaneio_docs.py) pelos mais recentes, feche a janela preta e abra o Iniciar.bat de novo.`;
+    `${v.versao ? 'da versão ' + esc(v.versao) : 'de uma versão anterior'}. Atualize os arquivos do programa e reinicie a aplicação.`;
   document.querySelector('header').after(aviso);
 });
 
-mostrarFiliais();
+mostrarAuditorias();
 </script>
 </body>
 </html>
