@@ -57,34 +57,76 @@
   .kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--suave); font-size: 11.5px; }
   h3.sub { margin: 0 0 12px; font-size: 15px; }
-  .grade-cnpjs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+  .grade-cnpjs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; margin-top: 16px; }
   .grade-cnpjs label { display: flex; flex-direction: column; gap: 4px; color: var(--suave); font-size: 13px; }
   .grade-cnpjs textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; resize: vertical; color: var(--texto); }
   .grade-cnpjs small { font-size: 12px; }
-  .base-cond { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 6px; border-left: 3px solid var(--azul); background: var(--azul-claro); border-radius: 4px; }
-  .base-cond small { color: var(--suave); font-size: 11px; white-space: normal; }
-  .fluxo-tabela { border: 1px solid var(--borda); border-radius: 6px; margin: 12px 0 0; padding: 8px 12px 10px; font-size: 13px; }
-  .fluxo-tabela legend { color: var(--suave); padding: 0 4px; }
-  .fluxo-tabela label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
-  .fluxo-tabela label input { margin-top: 3px; }
-  .fluxo-tabela label:has(input:checked) { background: var(--azul-claro); }
-  .grade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px 16px; }
   .grade-form label, .rotulo-campo { display: flex; flex-direction: column; gap: 4px; color: var(--suave); font-size: 13px; }
-  .grade-form input, .rotulo-campo input, .tab-form input, .tab-form select, .grade-listas input, .grade-listas textarea {
+  .grade-form input, .grade-form select, .rotulo-campo input, .grade-listas input, .grade-listas textarea {
     font: inherit; font-size: 14px; color: var(--texto); padding: 6px 8px; border: 1px solid var(--borda); border-radius: 6px; background: #fff; width: 100%; }
-  .tab-form { border: none; }
-  .tab-form td, .tab-form th { padding: 4px 6px; border-bottom: none; vertical-align: top; }
-  .tab-form tbody tr { cursor: default; }
-  .tab-form tbody tr:hover { background: none; }
-  .rolagem { overflow-x: auto; border: 1px solid var(--borda); border-radius: 8px; }
-  .matriz th { white-space: nowrap; background: #f9fafb; }
-  .matriz td { border-bottom: 1px solid var(--borda) !important; }
-  .matriz .celula { display: grid; grid-template-columns: 1fr; gap: 3px; min-width: 104px; }
-  .matriz .celula input { padding: 4px 6px; font-size: 13px; }
-  .matriz .celula input.mini { font-size: 12px; color: var(--suave); }
-  .matriz .col-taxa { min-width: 190px; }
-  .matriz .col-taxa > * { margin-bottom: 4px; }
-  .grade-listas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  #freteEditor, section:has(> #freteEditor:not([hidden])) > .topo { max-width: 960px; margin-inline: auto; }
+  .editor-abas { display: flex; gap: 8px; border-bottom: 1px solid var(--borda); margin: 0 0 14px; }
+  .editor-abas button { border: none; border-radius: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--suave); font-weight: 600; }
+  .editor-abas button[aria-selected="true"] { border-bottom-color: var(--azul); color: var(--azul); }
+  .editor-abas button:focus-visible, .editor-secao > summary:focus-visible, .taxa-detalhes > summary:focus-visible {
+    outline: 2px solid var(--azul); outline-offset: 2px;
+  }
+  .editor-painel { padding: 20px; margin-bottom: 12px; }
+  .editor-painel > .sub, .editor-cabecalho .sub { font-size: 16px; }
+  .editor-secao { padding: 0; }
+  .editor-secao > summary { padding: 14px 20px; }
+  .editor-secao[open] > summary { margin: 0; border-bottom: 1px solid var(--borda); }
+  .editor-secao > summary .suave { margin-left: 8px; font-weight: 400; }
+  .editor-secao > summary::marker, .taxa-detalhes > summary::marker { color: var(--azul); }
+  .editor-conteudo { padding: 16px 20px; }
+  .editor-conteudo > .rotulo-campo { max-width: 355px; }
+  .editor-cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .editor-cabecalho .sub { margin: 0; }
+  .ft-nota { margin: 8px 0 0; }
+  .ft-grade-dados { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ft-nome { grid-column: span 2; }
+  #ftOpcoesIcms, #ftRotuloUfs, .ft-acoes-simulacao { margin-top: 16px; }
+  .ft-destinos { margin: 12px 0; }
+  .ft-destino, .taxa-principal { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
+  .ft-destino { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto; margin-bottom: 8px; }
+  .ft-destino button { padding-block: 4px; }
+  .ft-listas-bloco { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--borda); }
+  .taxa-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px;
+    padding: 14px; border: 1px solid var(--borda); border-radius: 8px; margin-top: 8px; }
+  .taxa-principal, .taxa-detalhes[open] { grid-column: 1 / -1; }
+  .taxa-editor input, .taxa-editor select { min-width: 0; }
+  .taxa-faixas { grid-column: 1 / -1; }
+  .taxa-detalhes { margin-top: 10px; }
+  .taxa-detalhes summary { font-size: 13px; color: var(--azul); }
+  .taxa-detalhes[open] { border-top: 1px solid var(--borda); padding-top: 10px; }
+  .taxa-detalhes .base-cond { margin-top: 10px; }
+  .taxa-detalhes .base-cond { border-left: 2px solid var(--borda); padding-left: 12px; }
+  .taxa-detalhes .perigo { margin-top: 10px; }
+  .taxa-destino { padding: 10px 0; border-top: 1px solid var(--borda); }
+  .taxa-destino > strong { display: block; margin-bottom: 6px; font-size: 13px; overflow-wrap: anywhere; }
+  .ft-resultado { overflow-x: auto; }
+  #freteEditor :is(input, select, textarea, summary, button) { scroll-margin-bottom: 76px; }
+  .editor-rodape { position: sticky; z-index: 1; bottom: 0; display: flex; justify-content: flex-end; gap: 8px;
+    padding: 12px 16px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px;
+    box-shadow: 0 -2px 8px rgb(29 35 48 / 5%); }
+  body:has(#freteEditor:not([hidden])) #toast { z-index: 2; bottom: 76px; max-width: min(420px, calc(100vw - 48px)); }
+  @media (max-width: 600px) {
+    body:has(#freteEditor:not([hidden])) :is(header, .topo) { flex-wrap: wrap; }
+    body:has(#freteEditor:not([hidden])) header h1 { flex-basis: 100%; }
+    main:has(#freteEditor:not([hidden])) { padding: 16px; }
+    .editor-abas { gap: 0; }
+    .editor-abas button { flex: 1; padding: 8px 6px; font-size: 13px; }
+    .editor-painel, .editor-conteudo { padding: 14px; }
+    .editor-secao { padding: 0; }
+    .editor-secao > summary { padding: 12px 14px; }
+    .editor-secao > summary .suave { display: block; margin-left: 0; }
+    .ft-grade-dados, .taxa-principal, .ft-destino { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .taxa-editor { grid-template-columns: minmax(0, 1fr); }
+    .ft-transportadora, .taxa-principal > label:first-child, .ft-destino > label:first-child { grid-column: 1 / -1; }
+    .ft-destino button { justify-self: start; }
+  }
+  .grade-listas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: 12px; margin-bottom: 10px; }
   .card-lista { border: 1px solid var(--borda); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
   .rot-lista { font-size: 12px; }
   .extras-lista { font-size: 13px; }
@@ -364,110 +406,135 @@
     </div>
 
     <div id="freteEditor" hidden>
-      <div class="painel">
-        <h3 class="sub">Dados da tabela</h3>
-        <div class="grade-form">
-          <label>Nome<input type="text" data-ft="nome" maxlength="100"></label>
-          <label>Transportadora<input type="text" data-ft="transportadora" maxlength="100"></label>
-          <label>UF de origem<input type="text" data-ft="origem_uf" maxlength="2"></label>
-          <label title="Peso cubado = m³ × fator. A auditoria cobra o maior entre o peso real e o cubado. Em branco = não cuba (usa o peso real)">
-            Fator de cubagem (kg/m³)<input type="text" id="ftFatorCub" placeholder="em branco = não cuba (ex.: 300)"></label>
-          <label>Vigência: início<input type="date" data-ft="vig_inicio" class="campo-data"></label>
-          <label>Vigência: fim (opcional)<input type="date" data-ft="vig_fim" class="campo-data"></label>
-        </div>
-        <div class="grade-cnpjs">
-          <label><span id="ftRotuloNf">CNPJs da empresa: emitente da NF</span>
-            <textarea id="ftCnpjsNf" rows="3" placeholder="Um CNPJ por linha&#10;Em branco = qualquer emitente"></textarea>
-            <small id="ftAjudaNf">Em branco, a tabela vale para qualquer emitente de NF.</small></label>
-          <label>CNPJ raiz da transportadora: emitente do CT-e
-            <textarea id="ftCnpjsCte" rows="3" placeholder="Um por linha: CNPJ ou raiz (8 primeiros dígitos)&#10;Vale para todas as filiais da transportadora&#10;Em branco = qualquer transportadora"></textarea>
-            <small>Em branco, vale para qualquer transportadora.</small></label>
-        </div>
-        <fieldset class="fluxo-tabela" id="ftFluxo">
-          <legend>A tabela vale quando os CNPJs da empresa são:</legend>
-          <label><input type="radio" name="ftFluxo" value="emitente">
-            <span><strong>Emitente</strong> da NF / remetente do CT-e <span class="suave">— frete de saída. Calcula pelo destino do CT-e.</span></span></label>
-          <label><input type="radio" name="ftFluxo" value="destinatario">
-            <span><strong>Destinatário</strong> ou recebedor do CT-e <span class="suave">— frete de entrada. Calcula pela origem do CT-e
-              (o "destino" da tabela é de onde a carga sai) e a T-CPF olha o remetente.</span></span></label>
-          <label><input type="radio" name="ftFluxo" value="ambos">
-            <span><strong>Ambos</strong> <span class="suave">— serve para saída e entrada. Se a empresa for o remetente, calcula como saída;
-              se for o destinatário/recebedor, como entrada. Com a lista em branco, calcula como saída.</span></span></label>
-        </fieldset>
+      <div class="editor-abas" role="tablist" aria-label="Cadastro da tabela de frete">
+        <button id="ftAbaDados" type="button" role="tab" aria-selected="true" aria-controls="ftPainelDados">Dados da tabela</button>
+        <button id="ftAbaRegras" type="button" role="tab" aria-selected="false" aria-controls="ftPainelRegras" tabindex="-1">Regras de frete</button>
+        <button id="ftAbaSimulacao" type="button" role="tab" aria-selected="false" aria-controls="ftPainelSimulacao" tabindex="-1">Simulação</button>
       </div>
 
-      <div class="painel">
-        <h3 class="sub">ICMS</h3>
-        <div class="linha" style="gap:16px;align-items:flex-end">
-          <label class="rotulo-campo">Cálculo<select id="ftIcmsModo" style="width:auto"></select></label>
-          <label class="rotulo-campo">Alíquota padrão (%)<input type="text" id="ftIcmsPadrao" style="width:90px" placeholder="—"></label>
-          <label class="rotulo-campo">Alíquota<select id="ftIcmsRegra" style="width:auto"></select></label>
-          <label class="rotulo-campo" id="ftInterWrap">Interestadual (%)<input type="text" id="ftIcmsInter" style="width:110px" placeholder="auto 12% / 7%"></label>
-        </div>
-        <p class="suave" style="margin:8px 0 0">Por dentro: base ÷ (1 − alíquota). Por fora: base + base × alíquota. A base é a soma das taxas,
-          menos as que estão fora da base do ICMS (coluna da taxa: sempre fora, ou fora só para certas UFs de início/fim ou tipo de rota),
-          que entram no total depois do imposto.
-          <span id="ftAjudaRegra"></span></p>
-        <p class="rotulo" style="margin:12px 0 6px" id="ftRotuloUfs">Alíquota por UF de destino (vence a padrão)</p>
-        <div id="ftIcmsUfs" class="linha" style="gap:8px"></div>
-      </div>
+      <div id="ftPainelDados" role="tabpanel" aria-labelledby="ftAbaDados">
+        <section class="painel editor-painel">
+          <h3 class="sub">Identificação e vigência</h3>
+          <div class="grade-form ft-grade-dados">
+            <label class="ft-nome">Nome da tabela<input type="text" data-ft="nome" maxlength="100" required></label>
+            <label class="ft-transportadora">Transportadora<input type="text" data-ft="transportadora" maxlength="100"></label>
+            <label>UF de origem<input type="text" data-ft="origem_uf" maxlength="2" autocapitalize="characters" placeholder="PR"></label>
+            <label>Início da vigência<input type="date" data-ft="vig_inicio" required></label>
+            <label>Fim da vigência<input type="date" data-ft="vig_fim" aria-describedby="ftVigenciaAjuda"></label>
+          </div>
+          <p class="suave ft-nota" id="ftVigenciaAjuda">Deixe o fim em branco para vigência sem prazo.</p>
+        </section>
 
-      <div class="painel">
-        <h3 class="sub">Listas de cidades</h3>
-        <p class="suave" style="margin-top:0">Para destinos por região (ex.: SP1 a SP4) e para taxas como a TDE. Uma cidade por linha:
-          <code>São Paulo/SP</code>, <code>3550308</code> (código IBGE) ou <code>3550308;São Paulo;SP</code>.</p>
-        <div id="ftListas" class="grade-listas"></div>
-        <button id="btnAddLista">+ Lista</button>
-      </div>
+        <details class="painel editor-painel editor-secao">
+          <summary>Fluxo e CNPJs <span id="ftResumoFluxo" class="suave"></span></summary>
+          <div class="editor-conteudo">
+            <label class="rotulo-campo">Fluxo do frete
+              <select id="ftFluxo">
+                <option value="emitente">Saída · remetente</option>
+                <option value="destinatario">Entrada · destinatário ou recebedor</option>
+                <option value="ambos">Entrada e saída</option>
+              </select>
+            </label>
+            <p id="ftAjudaFluxo" class="suave ft-nota"></p>
+            <div class="grade-cnpjs">
+              <label><span id="ftRotuloNf">CNPJs da empresa</span>
+                <textarea id="ftCnpjsNf" rows="3" placeholder="Um CNPJ por linha"></textarea>
+                <small id="ftAjudaNf"></small></label>
+              <label>CNPJ ou raiz da transportadora
+                <textarea id="ftCnpjsCte" rows="3" placeholder="Um CNPJ ou raiz por linha"></textarea>
+                <small>A raiz vale para todas as filiais. Em branco, vale para qualquer transportadora.</small></label>
+            </div>
+          </div>
+        </details>
 
-      <div class="painel">
-        <h3 class="sub">Destinos</h3>
-        <p class="suave" style="margin-top:0">Cada destino vale para uma UF inteira ou para uma lista de cidades. A lista vence a UF.</p>
-        <table class="tab-form"><thead><tr><th>Nome</th><th>Vale para</th><th>UF / lista</th><th></th></tr></thead><tbody id="ftDestinos"></tbody></table>
-        <button id="btnAddDestino" style="margin-top:8px">+ Destino</button>
-      </div>
-
-      <div class="painel">
-        <h3 class="sub">Taxas</h3>
-        <p class="suave" style="margin-top:0">"Padrão" vale para todos os destinos; preencha a coluna de um destino só quando o valor dele for diferente.
-          Destino sem valor (nem padrão) não paga a taxa.</p>
-        <div class="rolagem"><table class="tab-form matriz"><thead id="ftTaxasCab"></thead><tbody id="ftTaxas"></tbody></table></div>
-        <button id="btnAddTaxa" style="margin-top:8px">+ Taxa</button>
-        <details class="ajuda"><summary>Como funciona cada tipo</summary>
-          <ul>
-            <li><strong>Valor fixo:</strong> R$ por CT-e. <strong>Por kg:</strong> R$ × peso bruto. <strong>% do valor da NF:</strong> % × soma das NFs do CT-e.</li>
-            <li><strong>A cada N kg / N R$:</strong> R$ × quantidade de frações (ex.: pedágio a cada 100 kg ou fração: 250 kg = 3 frações).</li>
-            <li><strong>Faixas de peso:</strong> em "faixas" escreva <code>10:25,00 30:35,00 50:0,90/kg</code> (até 10 kg R$ 25; até 30 kg R$ 35; até 50 kg R$ 0,90 por kg). O "valor" é o R$/kg cobrado acima da última faixa.</li>
-            <li><strong>% sobre o frete:</strong> calculada por último, sobre a soma das outras taxas (ex.: TDE 20%).</li>
-            <li><strong>Condição:</strong> "Destinatário CPF" entra sozinha quando o destinatário é pessoa física; "Na lista" depende das cidades ou documentos cadastrados; "Só quando marcada" fica inativa no cálculo automático da auditoria.</li>
-            <li><strong>Mín / Máx:</strong> limites da taxa no CT-e (ex.: GRIS 0,17% com mínimo R$ 3,79).</li>
-          </ul>
+        <details class="painel editor-painel editor-secao">
+          <summary>ICMS e cubagem <span id="ftResumoCalculo" class="suave"></span></summary>
+          <div class="editor-conteudo">
+            <div class="grade-form">
+              <label>Modo de cálculo do ICMS<select id="ftIcmsModo"></select></label>
+              <label>Fator de cubagem (kg/m³)<input type="text" id="ftFatorCub" inputmode="decimal" placeholder="Ex.: 300" aria-describedby="ftAjudaCubagem"></label>
+            </div>
+            <p class="suave ft-nota" id="ftAjudaCubagem">Com fator de cubagem, vale o maior entre o peso real e o volume × fator.</p>
+            <div id="ftOpcoesIcms">
+              <div class="grade-form">
+                <label>Alíquota padrão (%)<input type="text" id="ftIcmsPadrao" inputmode="decimal"></label>
+                <label>Regra de alíquota<select id="ftIcmsRegra"></select></label>
+                <label id="ftInterWrap">Interestadual (%)<input type="text" id="ftIcmsInter" inputmode="decimal" placeholder="Automática (12% ou 7%)"></label>
+              </div>
+              <p id="ftRotuloUfs" class="rotulo">Alíquota por UF de destino</p>
+              <div id="ftIcmsUfs" class="linha"></div>
+              <details class="ajuda">
+                <summary>Como o ICMS é calculado</summary>
+                <p>Por dentro: base ÷ (1 − alíquota). Por fora: base + base × alíquota. As taxas fora da base entram no total depois do imposto.</p>
+                <p id="ftAjudaRegra"></p>
+              </details>
+            </div>
+          </div>
         </details>
       </div>
 
-      <div class="painel">
-        <h3 class="sub">Simulador</h3>
-        <div class="linha" style="gap:10px;align-items:flex-end">
-          <label class="rotulo-campo">UF<input type="text" id="simUf" maxlength="2" style="width:60px"></label>
-          <label class="rotulo-campo">Cidade<input type="text" id="simCidade" style="width:180px"></label>
-          <label class="rotulo-campo">Peso bruto (kg)<input type="text" id="simPeso" style="width:110px"></label>
-          <label class="rotulo-campo">Valor das NFs (R$)<input type="text" id="simValor" style="width:130px"></label>
-          <label class="linha" style="gap:6px"><input type="checkbox" id="simCpf"> Destinatário CPF</label>
-          <button id="btnSimular">Calcular</button>
-        </div>
-        <div id="simResultado" style="margin-top:12px"></div>
+      <div id="ftPainelRegras" role="tabpanel" aria-labelledby="ftAbaRegras" hidden>
+        <details id="ftSecaoDestinos" class="painel editor-painel editor-secao">
+          <summary>Destinos e listas <span id="ftResumoDestinos" class="suave"></span></summary>
+          <div class="editor-conteudo">
+            <h3 class="sub">Destinos</h3>
+            <p class="suave ft-nota">Uma lista de cidades tem prioridade sobre a UF inteira.</p>
+            <div id="ftDestinos" class="ft-destinos"></div>
+            <button id="btnAddDestino" type="button">+ Destino</button>
+
+            <div class="ft-listas-bloco">
+              <h3 class="sub">Listas de cidades e documentos</h3>
+              <div id="ftListas" class="grade-listas"></div>
+              <button id="btnAddLista" type="button">+ Lista</button>
+            </div>
+          </div>
+        </details>
+
+        <section class="painel editor-painel">
+          <div class="editor-cabecalho">
+            <h3 class="sub">Taxas</h3>
+            <button id="btnAddTaxa" type="button">+ Taxa</button>
+          </div>
+          <div id="ftTaxas"></div>
+          <details class="ajuda">
+            <summary>Tipos de taxa e faixas de peso</summary>
+            <ul>
+              <li><strong>Valor fixo:</strong> R$ por CT-e. <strong>Por kg:</strong> R$ × peso. <strong>% do valor da NF:</strong> % × valor da carga.</li>
+              <li><strong>A cada N kg / N R$:</strong> o valor é cobrado por fração e arredondado para cima. A cada 100 kg, 250 kg correspondem a 3 frações.</li>
+              <li><strong>Faixas de peso:</strong> use <code>10:25,00 30:35,00 50:0,90/kg</code>. O valor acima da última faixa é informado em R$/kg.</li>
+              <li><strong>% sobre o frete:</strong> é calculado sobre a soma das outras taxas.</li>
+            </ul>
+          </details>
+        </section>
       </div>
 
-      <div class="linha" style="justify-content:flex-end;gap:8px;margin-bottom:24px">
-        <button id="btnCancelarFrete">Cancelar</button>
-        <button class="primario" id="btnSalvarFrete">Salvar tabela</button>
+      <div id="ftPainelSimulacao" role="tabpanel" aria-labelledby="ftAbaSimulacao" hidden>
+        <section class="painel editor-painel">
+          <h3 class="sub">Simular frete</h3>
+          <div class="grade-form">
+            <label>UF<input type="text" id="simUf" maxlength="2" autocapitalize="characters"></label>
+            <label>Cidade<input type="text" id="simCidade"></label>
+            <label>Peso bruto (kg)<input type="text" id="simPeso" inputmode="decimal"></label>
+            <label>Valor das NFs (R$)<input type="text" id="simValor" inputmode="decimal"></label>
+          </div>
+          <div class="editor-cabecalho ft-acoes-simulacao">
+            <label class="linha"><input type="checkbox" id="simCpf"> Destinatário CPF</label>
+            <button id="btnSimular" type="button">Calcular</button>
+          </div>
+          <div id="simResultado" class="ft-resultado" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <div class="editor-rodape">
+        <button id="btnCancelarFrete" type="button">Cancelar</button>
+        <button class="primario" id="btnSalvarFrete" type="button">Salvar tabela</button>
       </div>
     </div>
   </section>
 </main>
 
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -1380,23 +1447,50 @@ async function abrirTabelaFrete(id) {
   catch (e) { avisar(e.message, true); }
 }
 
+const abasFrete = [...$('freteEditor').querySelectorAll('[role=tab]')];
+function mostrarAbaFrete(aba) {
+  abasFrete.forEach(b => {
+    const ativa = b === aba;
+    b.setAttribute('aria-selected', String(ativa));
+    b.tabIndex = ativa ? 0 : -1;
+    $(b.getAttribute('aria-controls')).hidden = !ativa;
+  });
+}
+
+abasFrete.forEach((aba, i) => {
+  aba.onclick = () => mostrarAbaFrete(aba);
+  aba.onkeydown = ev => {
+    const alvos = { ArrowLeft: (i + abasFrete.length - 1) % abasFrete.length,
+      ArrowRight: (i + 1) % abasFrete.length, Home: 0, End: abasFrete.length - 1 };
+    if (!Object.hasOwn(alvos, ev.key)) return;
+    ev.preventDefault();
+    const alvo = abasFrete[alvos[ev.key]];
+    mostrarAbaFrete(alvo);
+    alvo.focus();
+  };
+});
+
 function editarTabelaFrete(t, cat) {
   estado.cat = cat;
   estado.ft = JSON.parse(JSON.stringify(t));
   const r = estado.ft.regras;
   r.icms = r.icms || { modo: 'nao', padrao: null, ufs: {} };
+  r.icms.modo = r.icms.modo || 'nao';
   r.icms.ufs = r.icms.ufs || {};
   ['listas', 'destinos', 'taxas'].forEach(k => r[k] = r[k] || []);
   r.cubagem = r.cubagem || { fator: null };
   $('ftFatorCub').value = numTela(r.cubagem.fator);
-  $('ftFatorCub').oninput = () => r.cubagem.fator = $('ftFatorCub').value;
+  $('ftFatorCub').oninput = () => { r.cubagem.fator = $('ftFatorCub').value; atualizarResumoCalculo(); };
   $('freteLista').hidden = true;
   $('freteEditor').hidden = false;
   $('btnVoltarFrete').textContent = '← Tabelas';
   $('btnVoltarFrete').hidden = false;
   $('botoesListaFrete').hidden = true;
   $('tituloFrete').textContent = t.id ? 'Editar tabela de frete' : 'Nova tabela de frete';
-  document.querySelectorAll('[data-ft]').forEach(inp => {
+  $('freteEditor').querySelectorAll('.editor-secao, .ajuda').forEach(d => d.open = false);
+  $('ftTaxas').replaceChildren();
+  mostrarAbaFrete($('ftAbaDados'));
+  $('freteEditor').querySelectorAll('[data-ft]').forEach(inp => {
     const campo = inp.dataset.ft;
     inp.value = estado.ft[campo] || '';
     inp.oninput = () => estado.ft[campo] = inp.value;
@@ -1405,23 +1499,34 @@ function editarTabelaFrete(t, cat) {
   $('ftCnpjsNf').value = (estado.ft.cnpjs_nf || []).map(cnpjFmt).join('\n');
   $('ftCnpjsCte').value = (estado.ft.cnpjs_cte || []).map(c => fmtRaiz(c) || cnpjFmt(c)).join('\n');
   estado.ft.fluxo = estado.ft.fluxo || (estado.ft.inverso ? 'destinatario' : 'emitente');
-  document.querySelectorAll('input[name=ftFluxo]').forEach(r => {
-    r.checked = r.value === estado.ft.fluxo;
-    r.onchange = () => { estado.ft.fluxo = r.value; rotuloFluxo(); };
-  });
-  const rotuloFluxo = () => {
+  $('ftFluxo').value = estado.ft.fluxo;
+  const atualizarFluxo = () => {
     const f = estado.ft.fluxo;
-    $('ftRotuloNf').textContent = { emitente: 'CNPJs da empresa: emitente da NF', destinatario: 'CNPJs da empresa: destinatário/recebedor do CT-e',
-      ambos: 'CNPJs da empresa: emitente da NF ou destinatário/recebedor' }[f];
-    $('ftAjudaNf').textContent = 'Em branco, a tabela vale para qualquer ' + { emitente: 'emitente de NF.', destinatario: 'destinatário.',
-      ambos: 'CNPJ (calcula como frete de saída).' }[f];
+    $('ftResumoFluxo').textContent = { emitente: 'Saída', destinatario: 'Entrada', ambos: 'Entrada e saída' }[f];
+    $('ftRotuloNf').textContent = { emitente: 'CNPJs dos remetentes', destinatario: 'CNPJs dos destinatários ou recebedores',
+      ambos: 'CNPJs da empresa' }[f];
+    $('ftAjudaNf').textContent = f === 'ambos' ? 'Em branco, vale para qualquer empresa e calcula como saída.' :
+      'Em branco, a tabela vale para qualquer ' + (f === 'emitente' ? 'remetente.' : 'destinatário ou recebedor.');
+    $('ftAjudaFluxo').textContent = {
+      emitente: 'Calcula pelo destino do CT-e.',
+      destinatario: 'Calcula pela origem do CT-e. A taxa de CPF usa o remetente.',
+      ambos: 'Usa o destino no frete de saída e a origem no frete de entrada.'
+    }[f];
   };
+  $('ftFluxo').onchange = () => { estado.ft.fluxo = $('ftFluxo').value; atualizarFluxo(); };
   $('ftCnpjsNf').oninput = () => estado.ft.cnpjs_nf = $('ftCnpjsNf').value;
   $('ftCnpjsCte').oninput = () => estado.ft.cnpjs_cte = $('ftCnpjsCte').value;
-  rotuloFluxo();
+  atualizarFluxo();
   $('ftIcmsModo').innerHTML = Object.entries(cat.modos_icms).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   $('ftIcmsModo').value = r.icms.modo || 'nao';
-  $('ftIcmsModo').onchange = () => r.icms.modo = $('ftIcmsModo').value;
+  const atualizarResumoCalculo = () => {
+    $('ftOpcoesIcms').hidden = r.icms.modo === 'nao';
+    const modo = { dentro: 'ICMS por dentro', fora: 'ICMS por fora', nao: 'ICMS fora do total' }[r.icms.modo];
+    const fator = r.cubagem.fator;
+    $('ftResumoCalculo').textContent = [modo, fator ? numTela(fator) + ' kg/m³' : 'sem fator'].join(' · ');
+  };
+  $('ftIcmsModo').onchange = () => { r.icms.modo = $('ftIcmsModo').value; atualizarResumoCalculo(); };
+  atualizarResumoCalculo();
   r.icms.regra = r.icms.regra || 'uf_destino';
   $('ftIcmsRegra').innerHTML = Object.entries(cat.regras_icms || {}).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   $('ftIcmsRegra').value = r.icms.regra;
@@ -1430,18 +1535,20 @@ function editarTabelaFrete(t, cat) {
   const ajustarRegra = () => {
     const rota = r.icms.regra === 'rota';
     $('ftInterWrap').hidden = !rota;
-    $('ftRotuloUfs').textContent = rota ? 'Alíquota interna por UF: CT-e que começa e termina na mesma UF (vence a padrão)'
-      : 'Alíquota por UF de destino do CT-e (vence a padrão)';
+    $('ftRotuloUfs').textContent = rota ? 'Alíquota interna por UF' : 'Alíquota por UF de destino';
     $('ftAjudaRegra').textContent = rota
-      ? 'Pela rota: mesma UF = alíquota interna da UF; UFs diferentes = interestadual (em branco: 12%, ou 7% saindo de S/SE, menos ES, para N/NE/CO/ES).'
-      : 'Pela UF de destino: usa a alíquota da UF onde o CT-e termina.';
+      ? 'Na mesma UF, aplica a alíquota interna. Entre UFs, usa a interestadual. Em branco, a regra automática aplica 12%, ou 7% do Sul e Sudeste (exceto ES) para Norte, Nordeste, Centro-Oeste e ES.'
+      : 'A alíquota da UF de destino tem prioridade sobre a padrão.';
   };
   $('ftIcmsRegra').onchange = () => { r.icms.regra = $('ftIcmsRegra').value; ajustarRegra(); };
   ajustarRegra();
   $('ftIcmsPadrao').value = numTela(r.icms.padrao);
   $('ftIcmsPadrao').oninput = () => r.icms.padrao = $('ftIcmsPadrao').value;
-  $('simResultado').innerHTML = '';
+  ['simUf', 'simCidade', 'simPeso', 'simValor'].forEach(id => $(id).value = '');
+  $('simCpf').checked = false;
+  $('simResultado').replaceChildren();
   desenharIcmsUfs(); desenharListas(); desenharDestinos(); desenharTaxas();
+  $('ftAbaDados').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
@@ -1526,6 +1633,7 @@ function desenharListas() {
       const usada = estado.ft.regras.destinos.some(d => d.lista_id === l.id) || estado.ft.regras.taxas.some(t => t.lista_id === l.id);
       if (usada) return avisar('Esta lista é usada por um destino ou uma taxa. Troque lá antes de excluir.', true);
       listas.splice(listas.indexOf(l), 1); desenharListas();
+      resumirDestinos(); desenharTaxas();
     };
   });
 }
@@ -1591,112 +1699,208 @@ function desenharPendIbge(card, l, pendentes) {
   });
 }
 
-$('btnAddLista').onclick = () => { estado.ft.regras.listas.push({ id: novoId('l'), nome: 'Nova lista', cidades: [] }); desenharListas(); desenharDestinos(); desenharTaxas(); };
+$('btnAddLista').onclick = () => {
+  estado.ft.regras.listas.push({ id: novoId('l'), nome: 'Nova lista', cidades: [] });
+  desenharListas(); desenharDestinos(); desenharTaxas();
+  const nome = $('ftListas').lastElementChild.querySelector('[data-campo=nome]');
+  nome.focus();
+  nome.select();
+};
 
 const opcoesListas = sel => estado.ft.regras.listas.map(l => `<option value="${esc(l.id)}" ${l.id === sel ? 'selected' : ''}>${esc(l.nome)}</option>`).join('');
 
+function resumirDestinos() {
+  const { destinos, listas } = estado.ft.regras;
+  $('ftResumoDestinos').textContent = [
+    destinos.length + (destinos.length === 1 ? ' destino' : ' destinos'),
+    listas.length + (listas.length === 1 ? ' lista' : ' listas'),
+  ].join(' · ');
+}
+
 function desenharDestinos() {
-  const dest = estado.ft.regras.destinos;
-  $('ftDestinos').innerHTML = dest.map((d, i) => `
-    <tr data-i="${i}">
-      <td><input data-campo="nome" value="${esc(d.nome)}" style="width:140px"></td>
-      <td><select data-campo="tipo"><option value="uf" ${d.tipo === 'uf' ? 'selected' : ''}>UF inteira</option>
-          <option value="lista" ${d.tipo === 'lista' ? 'selected' : ''}>Lista de cidades</option></select></td>
-      <td>${d.tipo === 'uf' ? `<input data-campo="uf" value="${esc(d.uf || '')}" maxlength="2" style="width:60px">`
-          : `<select data-campo="lista_id"><option value="">Escolha...</option>${opcoesListas(d.lista_id)}</select>`}</td>
-      <td><button class="perigo" data-tira style="padding:2px 8px">×</button></td>
-    </tr>`).join('') || '<tr><td colspan="4" class="suave">Nenhum destino.</td></tr>';
-  $('ftDestinos').querySelectorAll('tr[data-i]').forEach(tr => {
-    const d = dest[Number(tr.dataset.i)];
-    tr.querySelectorAll('[data-campo]').forEach(inp => {
-      const ev = inp.tagName === 'SELECT' ? 'onchange' : 'oninput';
-      inp[ev] = () => {
-        d[inp.dataset.campo] = inp.value;
-        if (inp.dataset.campo === 'tipo') desenharDestinos();
-        if (inp.dataset.campo === 'nome' || inp.dataset.campo === 'tipo') desenharTaxas();
-      };
-    });
-    tr.querySelector('[data-tira]').onclick = () => {
+  const { destinos } = estado.ft.regras;
+  $('ftDestinos').innerHTML = destinos.map((d, i) => `
+    <div class="grade-form ft-destino" data-i="${i}">
+      <label>Nome do destino<input data-campo="nome" value="${esc(d.nome)}"></label>
+      <label>Tipo<select data-campo="tipo"><option value="uf" ${d.tipo === 'uf' ? 'selected' : ''}>UF inteira</option>
+          <option value="lista" ${d.tipo === 'lista' ? 'selected' : ''}>Lista de cidades</option></select></label>
+      <label>UF<input data-campo="uf" value="${esc(d.uf || '')}" maxlength="2" autocapitalize="characters"></label>
+      <label>Lista<select data-campo="lista_id"><option value="">Escolha uma lista</option>${opcoesListas(d.lista_id)}</select></label>
+      <button type="button" class="perigo" data-tira aria-label="Excluir destino ${esc(d.nome || i + 1)}">Excluir</button>
+    </div>`).join('') || '<p class="suave">Nenhum destino cadastrado.</p>';
+  $('ftDestinos').querySelectorAll('[data-i]').forEach(linha => {
+    const d = destinos[Number(linha.dataset.i)];
+    const uf = linha.querySelector('[data-campo=uf]');
+    const lista = linha.querySelector('[data-campo=lista_id]');
+    const excluir = linha.querySelector('[data-tira]');
+    const mostrarCampoDestino = () => {
+      uf.closest('label').hidden = d.tipo !== 'uf';
+      lista.closest('label').hidden = d.tipo !== 'lista';
+    };
+    mostrarCampoDestino();
+    linha.querySelector('[data-campo=nome]').oninput = ev => {
+      d.nome = ev.target.value;
+      excluir.setAttribute('aria-label', 'Excluir destino ' + (d.nome || Number(linha.dataset.i) + 1));
+      desenharTaxas();
+    };
+    linha.querySelector('[data-campo=tipo]').onchange = ev => { d.tipo = ev.target.value; mostrarCampoDestino(); };
+    uf.oninput = () => d.uf = uf.value;
+    lista.onchange = () => d.lista_id = lista.value;
+    excluir.onclick = () => {
       if (!confirm(`Excluir o destino ${d.nome}? Os valores das taxas para ele também saem.`)) return;
-      dest.splice(dest.indexOf(d), 1);
+      destinos.splice(destinos.indexOf(d), 1);
       estado.ft.regras.taxas.forEach(t => { if (t.por_destino) delete t.por_destino[d.id]; });
       desenharDestinos(); desenharTaxas();
     };
   });
+  resumirDestinos();
 }
-$('btnAddDestino').onclick = () => { estado.ft.regras.destinos.push({ id: novoId('d'), nome: '', tipo: 'uf', uf: '' }); desenharDestinos(); desenharTaxas(); };
 
-function celulaTaxa(t, chave, p, ehPadrao) {
-  p = p || {};
-  return `<div class="celula" data-col="${esc(chave)}">
-    <input data-p="valor" value="${esc(numTela(p.valor))}" placeholder="${UNIDADE[t.tipo] || ''}" title="${UNIDADE[t.tipo] || ''}">
-    ${t.tipo === 'faixa_peso' ? `<input data-p="faixas" class="mini" value="${esc(p.faixas || '')}" placeholder="faixas 10:25 30:35">` : ''}
-    <input data-p="min" class="mini" value="${esc(numTela(p.min))}" placeholder="mín R$">
-    ${ehPadrao ? `<input data-p="max" class="mini" value="${esc(numTela(p.max))}" placeholder="máx R$">` : ''}
-  </div>`;
+$('btnAddDestino').onclick = () => {
+  estado.ft.regras.destinos.push({ id: novoId('d'), nome: '', tipo: 'uf', uf: '' });
+  desenharDestinos(); desenharTaxas();
+  $('ftDestinos').lastElementChild.querySelector('[data-campo=nome]').focus();
+};
+
+function campoValorTaxa(rotulo, campo, valor) {
+  return `<label>${rotulo}<input type="text" inputmode="decimal" data-p="${campo}" value="${esc(numTela(valor))}"></label>`;
+}
+
+function campoFaixas(p) {
+  return `<label class="taxa-faixas">Faixas de peso<input type="text" data-p="faixas"
+    value="${esc(p.faixas || '')}" placeholder="10:25,00 30:35,00"></label>`;
+}
+
+function resumoValoresDestino(t) {
+  const n = Object.values(t.por_destino || {}).filter(p => p && Object.values(p).some(v => v != null && v !== '')).length;
+  return n ? ' · ' + n + (n === 1 ? ' exceção' : ' exceções') : '';
 }
 
 function desenharTaxas() {
   const { taxas, destinos } = estado.ft.regras, cat = estado.cat;
-  $('ftTaxasCab').innerHTML = '<tr><th>Taxa</th><th>Padrão</th>' + destinos.map(d => `<th>${esc(d.nome || '?')}</th>`).join('') + '<th></th></tr>';
-  $('ftTaxas').innerHTML = taxas.map((t, i) => `
-    <tr data-i="${i}">
-      <td class="col-taxa">
-        <input data-t="nome" value="${esc(t.nome)}" placeholder="Nome da taxa">
-        <select data-t="tipo">${Object.entries(cat.tipos).map(([k, v]) => `<option value="${k}" ${t.tipo === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-        ${['fracao_kg', 'fracao_valor'].includes(t.tipo) ? `<input data-t="n" value="${esc(numTela(t.n))}" placeholder="${t.tipo === 'fracao_kg' ? 'a cada quantos kg' : 'a cada quantos R$'}">` : ''}
-        <select data-t="condicao">${Object.entries(cat.condicoes).map(([k, v]) => `<option value="${k}" ${(t.condicao || 'sempre') === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-        ${t.condicao === 'lista' ? `<select data-t="lista_id"><option value="">Lista...</option>${opcoesListas(t.lista_id)}</select>` : ''}
-        ${(() => {
-          const modo = t.base_icms || (t.fora_base_icms ? 'fora' : 'dentro'), c = t.base_cond || {};
-          const ufsTxt = v => Array.isArray(v) ? v.join(' ') : (v || '');
-          return `<select data-base title="Fora da base: não entra na base do ICMS e é somada ao total depois do imposto">
-              ${Object.entries(cat.bases_icms || {}).map(([k, v]) => `<option value="${k}" ${modo === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-            ${modo === 'condicional' ? `<div class="base-cond">
-              <small>UF de início do CT-e</small>
-              <input data-bc="ufs_ini" value="${esc(ufsTxt(c.ufs_ini))}" placeholder="qualquer (ex.: PR SC)" title="UFs onde o CT-e começa. Em branco = qualquer">
-              <small>UF de fim do CT-e</small>
-              <input data-bc="ufs_fim" value="${esc(ufsTxt(c.ufs_fim))}" placeholder="qualquer (ex.: RS)" title="UFs onde o CT-e termina. Em branco = qualquer">
-              <select data-bc="rota">${Object.entries(cat.rotas || {}).map(([k, v]) => `<option value="${k}" ${(c.rota || '') === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-              <small>Fica fora da base quando tudo que estiver preenchido bater.</small></div>` : ''}`;
-        })()}
-      </td>
-      <td>${celulaTaxa(t, '', t.padrao, true)}</td>
-      ${destinos.map(d => `<td>${celulaTaxa(t, d.id, (t.por_destino || {})[d.id], false)}</td>`).join('')}
-      <td><button class="perigo" data-tira style="padding:2px 8px">×</button></td>
-    </tr>`).join('') || `<tr><td colspan="${destinos.length + 3}" class="suave">Nenhuma taxa.</td></tr>`;
-  $('ftTaxas').querySelectorAll('tr[data-i]').forEach(tr => {
-    const t = taxas[Number(tr.dataset.i)];
-    tr.querySelector('[data-base]').onchange = ev => { t.base_icms = ev.target.value; delete t.fora_base_icms; desenharTaxas(); };
-    tr.querySelectorAll('[data-bc]').forEach(inp => inp[inp.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
+  const abertas = new Set([...$('ftTaxas').querySelectorAll('details[open][data-opcao]')]
+    .map(d => d.closest('[data-taxa-id]').dataset.taxaId + ':' + d.dataset.opcao));
+  $('ftTaxas').innerHTML = taxas.map(t => {
+    const p = t.padrao || {};
+    const faixa = t.tipo === 'faixa_peso';
+    const valor = faixa ? 'Excedente (R$/kg)' : `Valor padrão (${UNIDADE[t.tipo] || 'R$'})`;
+    const modo = t.base_icms || (t.fora_base_icms ? 'fora' : 'dentro');
+    const base = t.base_cond || {};
+    const ufsTxt = v => Array.isArray(v) ? v.join(' ') : (v || '');
+    return `
+    <div class="taxa-editor" data-taxa-id="${esc(t.id)}">
+      <div class="grade-form taxa-principal" data-col="">
+        <label>Nome da taxa<input type="text" data-t="nome" value="${esc(t.nome)}"></label>
+        <label>Tipo de cálculo<select data-t="tipo">${Object.entries(cat.tipos).map(([k, v]) =>
+          `<option value="${k}" ${t.tipo === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+        ${campoValorTaxa(valor, 'valor', p.valor)}
+        ${['fracao_kg', 'fracao_valor'].includes(t.tipo) ? `<label>Tamanho da fração (${t.tipo === 'fracao_kg' ? 'kg' : 'R$'})
+          <input type="text" inputmode="decimal" data-t="n" value="${esc(numTela(t.n))}"></label>` : ''}
+        ${faixa ? campoFaixas(p) : ''}
+      </div>
+      <details class="taxa-detalhes" data-opcao="opcoes" ${abertas.has(t.id + ':opcoes') ? 'open' : ''}>
+        <summary>Condição, limites e ICMS</summary>
+        <div class="grade-form" data-col="">
+          <label>Quando cobrar<select data-t="condicao">${Object.entries(cat.condicoes).map(([k, v]) =>
+            `<option value="${k}" ${(t.condicao || 'sempre') === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+          ${campoValorTaxa('Mínimo (R$)', 'min', p.min)}
+          ${campoValorTaxa('Máximo (R$)', 'max', p.max)}
+          <label class="taxa-lista" ${t.condicao !== 'lista' ? 'hidden' : ''}>Lista da condição
+            <select data-t="lista_id"><option value="">Escolha uma lista</option>${opcoesListas(t.lista_id)}</select></label>
+          <label>Base do ICMS<select data-base>${Object.entries(cat.bases_icms || {}).map(([k, v]) =>
+            `<option value="${k}" ${modo === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+        </div>
+        <div class="grade-form base-cond" ${modo !== 'condicional' ? 'hidden' : ''}>
+          <label>UFs de início<input type="text" data-bc="ufs_ini" value="${esc(ufsTxt(base.ufs_ini))}" placeholder="Ex.: PR SC"></label>
+          <label>UFs de fim<input type="text" data-bc="ufs_fim" value="${esc(ufsTxt(base.ufs_fim))}" placeholder="Ex.: SP"></label>
+          <label>Tipo de rota<select data-bc="rota">${Object.entries(cat.rotas || {}).map(([k, v]) =>
+            `<option value="${k}" ${(base.rota || '') === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+        </div>
+        <p class="suave ft-nota taxa-ajuda-base" ${modo !== 'condicional' ? 'hidden' : ''}>
+          A taxa fica fora da base quando todos os critérios preenchidos correspondem ao CT-e.</p>
+        <button class="perigo" type="button" data-tira>Excluir taxa</button>
+      </details>
+      ${destinos.length ? `<details class="taxa-detalhes" data-opcao="destinos" ${abertas.has(t.id + ':destinos') ? 'open' : ''}>
+        <summary>Valores por destino<span class="suave" data-resumo-destino>${resumoValoresDestino(t)}</span></summary>
+        <p class="suave ft-nota">Preencha só os valores que diferem do padrão. Em branco, o destino herda o valor padrão.</p>
+        ${destinos.map((d, i) => {
+          const pd = (t.por_destino || {})[d.id] || {};
+          return `<div class="taxa-destino" data-col="${esc(d.id)}">
+            <strong>${esc(d.nome || 'Destino ' + (i + 1))}</strong>
+            <div class="grade-form">
+              ${campoValorTaxa(faixa ? valor : `Valor (${UNIDADE[t.tipo] || 'R$'})`, 'valor', pd.valor)}
+              ${campoValorTaxa('Mínimo (R$)', 'min', pd.min)}
+              ${campoValorTaxa('Máximo (R$)', 'max', pd.max)}
+              ${faixa ? campoFaixas(pd) : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </details>` : ''}
+    </div>`;
+  }).join('') || '<p class="suave">Nenhuma taxa cadastrada.</p>';
+
+  [...$('ftTaxas').querySelectorAll('[data-taxa-id]')].forEach((linha, i) => {
+    const t = taxas[i];
+    linha.querySelector('[data-base]').onchange = ev => {
+      t.base_icms = ev.target.value;
+      delete t.fora_base_icms;
+      linha.querySelector('.base-cond').hidden = t.base_icms !== 'condicional';
+      linha.querySelector('.taxa-ajuda-base').hidden = t.base_icms !== 'condicional';
+    };
+    linha.querySelectorAll('[data-bc]').forEach(inp => inp[inp.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
       t.base_cond = t.base_cond || {};
       t.base_cond[inp.dataset.bc] = inp.value;
     });
-    tr.querySelectorAll('[data-t]').forEach(inp => {
-      const campo = inp.dataset.t, ev = inp.tagName === 'SELECT' ? 'onchange' : 'oninput';
-      inp[ev] = () => { t[campo] = inp.value; if (['tipo', 'condicao'].includes(campo)) desenharTaxas(); };
+    linha.querySelectorAll('[data-t]').forEach(inp => {
+      const campo = inp.dataset.t;
+      inp[inp.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
+        t[campo] = inp.value;
+        if (campo === 'condicao') linha.querySelector('.taxa-lista').hidden = inp.value !== 'lista';
+        if (campo === 'tipo') {
+          desenharTaxas();
+          $('ftTaxas').children[i].querySelector('[data-t=tipo]').focus();
+        }
+      };
     });
-    tr.querySelectorAll('.celula').forEach(cel => {
-      const col = cel.dataset.col;
-      cel.querySelectorAll('[data-p]').forEach(inp => inp.oninput = () => {
-        let alvo;
-        if (!col) alvo = t.padrao = t.padrao || {};
-        else { t.por_destino = t.por_destino || {}; alvo = t.por_destino[col] = t.por_destino[col] || {}; }
-        alvo[inp.dataset.p] = inp.value;
-      });
+    linha.querySelectorAll('[data-p]').forEach(inp => inp.oninput = () => {
+      const col = inp.closest('[data-col]').dataset.col;
+      let alvo;
+      if (!col) alvo = t.padrao = t.padrao || {};
+      else { t.por_destino = t.por_destino || {}; alvo = t.por_destino[col] = t.por_destino[col] || {}; }
+      alvo[inp.dataset.p] = inp.value;
+      if (col) linha.querySelector('[data-resumo-destino]').textContent = resumoValoresDestino(t);
     });
-    tr.querySelector('[data-tira]').onclick = () => { if (confirm(`Excluir a taxa ${t.nome}?`)) { taxas.splice(taxas.indexOf(t), 1); desenharTaxas(); } };
+    linha.querySelector('[data-tira]').onclick = () => {
+      if (!confirm(`Excluir a taxa ${t.nome}?`)) return;
+      taxas.splice(i, 1);
+      desenharTaxas();
+      $('btnAddTaxa').focus();
+    };
   });
 }
-$('btnAddTaxa').onclick = () => { estado.ft.regras.taxas.push({ id: novoId('t'), nome: '', tipo: 'fixo', n: null, condicao: 'sempre', lista_id: null, padrao: {}, por_destino: {} }); desenharTaxas(); };
+
+$('btnAddTaxa').onclick = () => {
+  estado.ft.regras.taxas.push({ id: novoId('t'), nome: '', tipo: 'fixo', n: null, condicao: 'sempre', lista_id: null, padrao: {}, por_destino: {} });
+  desenharTaxas();
+  $('ftTaxas').lastElementChild.querySelector('[data-t=nome]').focus();
+};
 
 $('btnSalvarFrete').onclick = async () => {
+  const invalido = $('ftPainelDados').querySelector('input:invalid');
+  if (invalido) {
+    mostrarAbaFrete($('ftAbaDados'));
+    invalido.reportValidity();
+    return;
+  }
+  const botao = $('btnSalvarFrete');
+  botao.disabled = true;
   try {
     const r = await api('/api/frete/tabela/salvar', estado.ft);
     estado.ft.id = r.id;
     avisar('Tabela salva.' + (r.aviso ? '\n' + r.aviso : ''), !!r.aviso);
     mostrarFrete();
   } catch (e) { avisar(e.message, true); }
+  finally { botao.disabled = false; }
 };
 
 function tabelaMemoria(x) {
