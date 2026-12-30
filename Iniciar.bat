@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Aprovacao de Etiquetas NF-e
+title Auditoria de frete de CT-e
 cd /d "%~dp0"
 
 rem Procura o Python: primeiro o lancador "py", depois "python"
@@ -28,16 +28,16 @@ if not exist "app.py" (
     exit /b 1
 )
 
-rem Bibliotecas do romaneio (Excel, PDF e imagens): instala so na primeira vez
-%PY% -c "import openpyxl, fpdf, PIL" >nul 2>nul
+rem Bibliotecas da auditoria (Excel e PDF): instala so na primeira vez
+%PY% -c "from importlib.metadata import version; version('openpyxl'); version('fpdf2')" >nul 2>nul
 if errorlevel 1 (
     echo.
-    echo  Instalando bibliotecas do romaneio ^(so na primeira vez, precisa de internet^)...
+    echo  Instalando bibliotecas da auditoria ^(so na primeira vez, precisa de internet^)...
     %PY% -m pip install --user --disable-pip-version-check -q -r requirements.txt
     if errorlevel 1 (
         echo.
         echo  Nao foi possivel instalar as bibliotecas. O programa vai abrir,
-        echo  mas o romaneio em Excel/PDF so funciona depois de instalar.
+        echo  mas a exportacao em Excel/PDF so funciona depois de instalar.
         echo  Verifique a internet e abra o Iniciar.bat de novo.
         echo.
         pause

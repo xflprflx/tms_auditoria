@@ -1,4 +1,5 @@
-# --- Banco de dados (dados da operação: filiais, histórico, romaneios, tabelas de frete, auditorias) ---
+# --- Banco de dados e configuração local ---
+bancos.ini
 etiquetas.db
 *.db
 *.db-journal
@@ -14,12 +15,12 @@ __pycache__/
 venv/
 env/
 
-# --- Executável gerado pelo PyInstaller (ver LEIA-ME) ---
+# --- Executável gerado pelo PyInstaller (ver readme.md) ---
 build/
 dist/
 *.spec
 
-# --- Dados fiscais e arquivos gerados (NF-e/CT-e têm dados de clientes; relatórios saem pelo navegador) ---
+# --- Dados fiscais e exportações da auditoria ---
 *.xml
 *.zip
 *.pdf
@@ -27,7 +28,7 @@ dist/
 *.xls
 *.csv
 
-# --- Segredos (ex.: futura integração com Microsoft Graph / certificado) ---
+# --- Segredos e certificados ---
 .env
 *.pfx
 *.p12
