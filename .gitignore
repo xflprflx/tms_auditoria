@@ -1,0 +1,45 @@
+# --- Banco de dados (dados da operação: filiais, histórico, romaneios, tabelas de frete, auditorias) ---
+etiquetas.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# --- Executável gerado pelo PyInstaller (ver LEIA-ME) ---
+build/
+dist/
+*.spec
+
+# --- Dados fiscais e arquivos gerados (NF-e/CT-e têm dados de clientes; relatórios saem pelo navegador) ---
+*.xml
+*.zip
+*.pdf
+*.xlsx
+*.xls
+*.csv
+
+# --- Segredos (ex.: futura integração com Microsoft Graph / certificado) ---
+.env
+*.pfx
+*.p12
+*.pem
+*.key
+
+# --- Sistema e editores ---
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
+*.log
+.vscode/
+.idea/

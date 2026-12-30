@@ -1,0 +1,452 @@
+APROVAÇÃO DE ETIQUETAS NF-e
+===========================
+
+Arquivos (deixe todos na mesma pasta):
+  Iniciar.bat       abre o programa (use este)
+  app.py            servidor local
+  romaneio_docs.py  geração do romaneio em PDF e Excel
+  frete.py          cálculo do frete por CT-e
+  relatorios.py     relatórios de frete (PDF e Excel)
+  auditoria.py      auditoria pós-fatura dos CT-e da transportadora
+  municipios.py     consulta de cidades no IBGE e no ViaCEP (listas de cidades do frete)
+  index.html        tela do programa
+  requirements.txt  bibliotecas do romaneio (openpyxl, fpdf2, Pillow)
+  etiquetas.db      banco SQLite de cada computador (fica FORA da pasta do programa; ver BANCO DE DADOS)
+  bancos.ini        opcional: caminho do banco e filial de cada computador (modelo: bancos.exemplo.ini)
+
+COMO RODAR
+  1. Instale o Python 3.9 ou mais novo (python.org). Marque "Add Python to PATH".
+  2. Dê dois cliques em Iniciar.bat.
+     Na primeira vez ele instala as bibliotecas do romaneio (precisa de internet).
+     Sem elas o programa abre normalmente; só o romaneio em PDF/Excel não funciona.
+  3. O navegador abre em http://127.0.0.1:8765/
+     A janela preta precisa ficar aberta; fechar ela encerra o programa.
+
+PRIMEIRO USO
+  1. Clique em "+ Incluir filial" e preencha as 4 pastas da filial, todas definidas pelo usuário:
+     PASTA PAI, PASTA DE ORIGEM (onde chegam os XMLs pendentes), DESTINO (aprovadas) e
+     REMOVIDAS (opcional), além do nome da filial (sugerido pelo nome da pasta de origem).
+     Ex.: origem C:\Users\fulano\OneDrive - Empresa\automacao\filiais\4404 - POA
+     As 4 pastas podem ser alteradas depois em "Pastas desta filial".
+     As pastas ficam no banco, uma configuração por filial: trocar as pastas de uma filial
+     não muda as das outras. Caminhos dentro do perfil de quem salvou (C:\Users\<pessoa>\...)
+     são adaptados automaticamente para o usuário que está usando, se a pasta existir nele.
+  2. Clique numa filial, abra "Pastas desta filial" e informe a pasta de DESTINO
+     (para onde vão as aprovadas). Ela fica salva no banco e pode ser editada a qualquer momento.
+     "Removidas" é opcional; se ficar vazia, usa <pasta da filial>\_Removidas.
+     "Aprovadas sem impressão" é opcional; se ficar vazia, usa
+     <pasta da filial>\_Aprovadas_sem_impressão (criada quando precisar).
+
+ROTINA
+  - Clique na filial: a lista mostra NF, série, emissão, destinatário, cidade, valor e volumes,
+    separada em ACORDEÕES POR TRANSPORTADORA (campo transportadora do XML, pelo CNPJ raiz:
+    todas as filiais da transportadora ficam juntas). Notas sem transportadora e de
+    transportador pessoa física (CPF) ficam em acordeões próprios.
+  - Cada acordeão tem "selecionar todas", contador e total de volumes, e abre/fecha com um clique.
+  - Flag "Ao aprovar mandar para pasta destino" (por filial e transportadora, fica gravado):
+      marcado:    as aprovadas vão para a pasta de destino (impressão da etiqueta). Cada
+                  transportadora pode ter o seu destino; vazio = destino da filial.
+      desmarcado: (padrão) as aprovadas vão para _Aprovadas_sem_impressão, para quem não tem
+                  impressora da transportadora. A nota continua valendo para romaneio,
+                  frete e auditoria.
+    Botão "Limpar aprovadas sem impressão" em "Pastas desta filial" (os dados do romaneio
+    já ficaram guardados na aprovação).
+  - Clique nas linhas para selecionar (ou na caixinha do cabeçalho para todas).
+  - "Remover selecionadas": abre uma janela para escolher o motivo na lista
+    (e, se quiser, escrever uma observação) e manda para Removidas, numa subpasta
+    com a data do dia (ex.: _Removidas\2026-11-01\).
+  - "Aprovar selecionadas": cada nota vai para o destino da sua transportadora ou para
+    _Aprovadas_sem_impressão, conforme o flag. A confirmação mostra quantas vão para cada lado.
+  - A lista se atualiza sozinha a cada 30 segundos. Cada ação fica no Histórico (usuário, data, motivo).
+  - Notas com a MESMA DELIVERY ficam juntas na lista (barra laranja, selo "mesma delivery") e
+    aparece um aviso com um botão "Eliminar NF ..." para cada uma: ele abre a remoção só
+    daquela nota (vai para Removidas com motivo e pode ser restaurada). Aprovar duas notas da
+    mesma delivery pede confirmação.
+
+CIDADES NÃO ATENDIDAS (por filial: global e por transportadora)
+  - Na tela da filial, botão "Cidades não atendidas": cadastre as cidades não atendidas a
+    partir daquela filial. Em "Vale para" escolha:
+      Global: nenhuma transportadora atende (ex.: frete municipal, feito por motoboy);
+      Só uma transportadora: vale só para as notas daquela transportadora.
+    A comparação usa o código do município do XML (cMun, 7 dígitos), que não muda com
+    acentos ou grafia.
+  - Para não precisar saber o código, escolha a cidade em "Incluir a partir de uma
+    nota pendente" e clique em "+ Incluir".
+  - Quando chega nota para uma dessas cidades:
+      · a linha fica vermelha com o selo "não atendida" e aparece uma faixa de aviso;
+      · o botão da filial (na tela inicial) fica com borda vermelha e o total;
+      · toca um alerta sonoro (uma vez por nota, não repete a cada atualização);
+      · ao aprovar, o programa pede uma confirmação reforçada listando essas notas.
+  - O som pode ser desligado ou testado em Configurações > Alerta sonoro.
+    Os navegadores só liberam som depois do primeiro clique na página; se a nota
+    chegar antes disso, o alerta toca no primeiro clique.
+
+ROMANEIO
+  Transportadoras: Romaneios > "Transportadoras"
+  - Cada transportadora é identificada pelo CNPJ raiz e entra sozinha no cadastro quando
+    aparece num XML. Ali ficam o NOME e o LOGO que saem no romaneio dela.
+  - A transportadora única das versões anteriores (nome e logo de Aparência) aparece como
+    provisória, sem CNPJ: informe o CNPJ dela e clique em "Vincular" para juntar com o
+    cadastro certo (os romaneios antigos passam para ela).
+  Aparência (uma vez): Romaneios > "Aparência"
+  - Logo da empresa (topo) e até 3 logos no rodapé do bloco. Os logos ficam no banco,
+    reduzidos para não pesar.
+
+  Criar:
+  - Romaneios > "+ Novo romaneio": escolha a filial, o período das aprovações e a
+    TRANSPORTADORA. Dá para filtrar também pela DATA DE EMISSÃO ("Emitidas de/até"); deixando
+    as datas de aprovação vazias, busca só pela emissão em todo o histórico guardado.
+    Aprovações de versões antigas sem a data de emissão guardada não entram nesse filtro. Um romaneio é de uma transportadora só: aparecem só as notas dela.
+    "Mostrar outras transportadoras" desbloqueia as demais (ex.: nota faturada com X e
+    corrigida para Y por carta de correção); elas vêm desmarcadas e marcadas com aviso.
+    Aprovações feitas antes desta versão não têm transportadora registrada e aparecem sempre.
+    Aparecem as notas aprovadas NESTE computador, com os volumes lidos do XML.
+    Notas que já estão em algum romaneio ficam ocultas (o programa avisa quantas);
+    "Mostrar notas já romaneadas" mostra essas notas, desmarcadas e com o nº do romaneio.
+  - A transportadora do romaneio pode ser trocada na edição (o frete é recalculado com as
+    tabelas dela ao salvar).
+  - A data do romaneio é automática (dia da criação).
+
+  Delivery automático:
+  - O delivery é lido do XML, no campo de informações complementares (infCpl),
+    no trecho que começa com "Entrega" seguido do número (ex.: "Entrega 8798796697").
+    Ele já aparece na lista de pendentes e entra sozinho no romaneio.
+  - Nota sem esse trecho fica sem delivery (em amarelo); complete digitando
+    ou pela planilha.
+
+  Editar:
+  - DELIVERY e OBS: digite direto na tabela.
+  - Data e QTDE VOLUME: podem ser alteradas, mas o programa pede confirmação
+    (o volume alterado fica marcado como "editado").
+  - "+ Linha" inclui uma linha em branco, digitada à mão; o "×" tira a nota do romaneio.
+  - "Adicionar notas" inclui notas num romaneio já criado, em três abas:
+      Aprovadas: notas aprovadas no período (De/até) da filial, com os dados do XML; também
+        filtra pela data de emissão ("Emitidas de/até"), como no novo romaneio.
+      Pendentes na pasta: notas ainda não aprovadas, lidas da pasta de origem. A nota continua
+        pendente: incluir no romaneio não aprova nem tira o XML da pasta.
+      Pela chave de acesso: bipe ou cole a chave; o programa procura nas aprovadas e depois nas
+        pendentes. Se não achar o XML, a nota entra só com número, série e chave (preencha
+        delivery e volumes).
+    Nota que já está neste romaneio não entra de novo. Nota que está em outro romaneio ou é de
+    outra transportadora pede confirmação (nas abas, "Mostrar outras transportadoras").
+    Nas abas Aprovadas e Pendentes, as notas já romaneadas ficam ocultas até marcar
+    "Mostrar notas já romaneadas".
+  - Mesma delivery: no novo romaneio, em "Adicionar notas" e na edição, as notas com a mesma
+    delivery ficam juntas (barra laranja). Nas listas, deixe marcada só a certa (incluir duas
+    pede confirmação; em "Adicionar notas" a situação avisa se a delivery já está no romaneio).
+    Na edição, o aviso no topo tem "Tirar NF ..." para cada nota repetida. As notas só entram de fato ao clicar em Salvar (que também recalcula o frete).
+  - "Conferir notas": bipe a chave de acesso (código de barras da DANFE) de cada nota.
+    A nota que está no romaneio fica verde; as que ainda não foram bipadas ficam vermelhas.
+    Chave que não está no romaneio abre um aviso com alerta sonoro e o botão "Adicionar ao
+    romaneio": inclui a nota (aprovada, pendente na pasta ou só com número e série) e já a marca
+    como conferida; Enter no aviso só fecha, sem adicionar.
+    Nota com 2 ou mais volumes: o programa pede a quantidade conferida. Se bater, a nota fica
+    verde; se não bater, toca o alerta e dá para contar de novo, ajustar o romaneio para a
+    quantidade contada ou cancelar (a nota fica pendente). A conferência fica
+    guardada neste computador até clicar em "Zerar conferência".
+  - "Importar deliveries": envie a planilha (.xlsx ou .csv), indique a coluna da
+    nota fiscal e a do delivery. O programa preenche e marca em verde as notas
+    encontradas. Por padrão só preenche as que estão sem delivery; marque
+    "Substituir deliveries já preenchidos" para a planilha valer sobre o XML.
+  - Mapeamento salvo: marque "Salvar o nome destas colunas" e, nas próximas
+    planilhas, as colunas são escolhidas sozinhas pelo nome do cabeçalho
+    (mesmo em outra posição ou com maiúsculas diferentes). "Esquecer mapeamento"
+    apaga o salvo.
+    O número da NF é comparado só pelos dígitos ("NF: 000474190" = 474190).
+    Se a mesma NF tiver dois deliveries na planilha, os dois aparecem separados por "/".
+    Planilhas .xls antigas: abra no Excel e salve como .xlsx.
+
+  Agrupamento por CT-e:
+  - No mesmo romaneio, notas do mesmo emitente para o mesmo destinatário e o mesmo
+    endereço de entrega formam um único CT-e. A data que vale é a do romaneio,
+    não a de emissão de cada nota.
+  - O endereço de entrega é o grupo <entrega> do XML, quando existe; senão, o
+    endereço do destinatário. Rua, número, município e CEP separam CT-e;
+    acentos, maiúsculas, hífen no CEP, complemento e bairro não separam.
+  - Na tela, cada CT-e tem um cabeçalho (destinatário, endereço, notas e volumes)
+    com as notas logo abaixo. Há um campo "Nº CT-e" para anotar o número
+    do CT-e emitido.
+  - No PDF e no Excel, a coluna CT-e junta as linhas do grupo e há um resumo por
+    CT-e (no Excel, na aba "Resumo CT-e").
+  - Nota incluída à mão ou aprovada antes desta versão não tem esses dados: vira
+    um CT-e próprio.
+  - Os grupos ficam salvos no banco, na tabela romaneio_grupo, e são recalculados
+    a cada vez que o romaneio é salvo.
+
+  Documentos:
+  - "PDF" e "Excel" geram o arquivo na hora (A4 retrato) e baixam no navegador.
+    Nada é guardado em disco; só os dados do romaneio ficam no banco.
+  - Os romaneios ficam no banco pelo mesmo prazo do histórico ("Dias de histórico")
+    e são apagados junto com ele ao iniciar o programa.
+
+FRETE
+  Tabelas (botão "Frete" no topo):
+  - Cada tabela tem um período de vigência e duas listas de CNPJ (um por linha):
+      CNPJs da empresa ...... emitentes das NF (em branco = qualquer emitente)
+      CNPJ raiz da transportadora  emitente do CT-e, pela raiz (8 primeiros dígitos; pode
+                              colar o CNPJ completo): vale para todas as filiais dela.
+                              Em branco = qualquer uma. A auditoria usa o emitente do CT-e;
+                              o romaneio usa a transportadora do romaneio.
+  - "A tabela vale quando os CNPJs da empresa são":
+      Emitente ....... emitente da NF / remetente do CT-e (frete de saída);
+                       calcula pelo destino do CT-e.
+      Destinatário ... destinatário ou recebedor do CT-e (frete de entrada:
+                       compras, devoluções); calcula pela ORIGEM do CT-e (o
+                       "destino" da tabela é de onde a carga sai) e a T-CPF
+                       olha o remetente. Só na auditoria.
+      Ambos .......... serve para os dois: se a empresa é o remetente, calcula
+                       como saída; se é o destinatário/recebedor, como entrada.
+                       Com a lista de CNPJs em branco, calcula como saída.
+    Tabelas antigas ficam como "Emitente".
+  - Listas (TDA, TDE, TRT...): cada lista tem cidades de destino do CT-e e,
+    em "Cidades de origem e CNPJ/CPF", cidades de origem, CNPJ/CPF de
+    destinatários e de remetentes (um por linha, nome opcional). A taxa com
+    condição "Na lista (cidade ou CNPJ/CPF)" é cobrada quando qualquer item
+    bate com o CT-e; a memória diz qual (ex.: "destinatário ... na lista TDA").
+  - Quando mais de uma tabela serve, vence a mais específica: com o CNPJ da
+    empresa informado > com a transportadora informada > cálculo como saída >
+    início de vigência mais recente. No romaneio (transportadora ainda
+    desconhecida) a tabela sem transportadora informada tem preferência. Ao salvar, avisa se outra tabela do mesmo fluxo e
+    com os mesmos CNPJs tem vigência sobreposta.
+  - No romaneio, cada CT-e usa a tabela do emitente das notas vigente na DATA
+    DO ROMANEIO.
+  - "+ Modelo São Miguel" cria a tabela enviada (origem Maringá). Falta completar:
+    as cidades de SP1 a SP4 (relação do site da transportadora), a lista de
+    "Difícil entrega (TDE)" e a alíquota de ICMS do PR. Sem a cidade numa região,
+    o CT-e para SP fica com o aviso "destino fora da tabela" e não é calculado.
+  - Destinos: UF inteira ou lista de cidades (a lista vence a UF).
+  - Listas de cidades: uma por linha, "São Paulo/SP", "3550308" (IBGE) ou
+    "3550308;São Paulo;SP". A comparação ignora acentos e maiúsculas.
+  - "🔎 Completar pelo IBGE" (em cada lista): confere cada linha e padroniza para
+    "código;Nome;UF". Aceita nome/UF, código IBGE ou CEP (o CEP é consultado no
+    ViaCEP). O que não for encontrado fica no fim da lista, com sugestões para
+    clicar (ex.: "Embu/SP" -> Embu das Artes; nome sem UF que existe em duas UFs).
+    Precisa de internet. Os municípios de cada UF são baixados do IBGE uma vez e
+    ficam guardados no banco; as consultas seguintes não usam a internet.
+  - "+ Estado inteiro" (em cada lista): acrescenta todas as cidades de uma UF, já
+    com o código IBGE, sem repetir as que já estão na lista. Útil para montar uma
+    região a partir do estado e apagar as que não entram. Se o destino vale para
+    o estado todo, use um destino "UF inteira" em vez de uma lista.
+  - Taxas: valor fixo por CT-e, por kg, % do valor da NF, a cada N kg ou fração,
+    a cada N R$ ou fração, faixas de peso e % sobre o frete (calculada por último,
+    sobre as demais). Cada taxa tem mínimo/máximo e uma condição: sempre,
+    destinatário CPF, cidade numa lista ou só quando marcada no CT-e.
+    A coluna "Padrão" vale para todos os destinos; preencha um destino só quando
+    o valor dele for diferente.
+  - ICMS por tabela: por dentro (base ÷ (1 − alíquota)), por fora (base +
+    base × alíquota) ou fora do total.
+    Base = soma das taxas menos as que estão fora da base do ICMS; essas entram
+    no total depois do imposto. Em cada taxa, "Base do ICMS":
+      Na base ............. sempre entra (padrão).
+      Fora da base ........ nunca entra.
+      Fora da base só se... fica fora quando batem as condições preenchidas:
+                            UFs de início do CT-e, UFs de fim e/ou tipo de rota
+                            (só dentro da mesma UF / só entre UFs). Ex.: pedágio
+                            fora só com início PR e rota entre UFs.
+    Na auditoria, se a base do CT-e não bate, o aviso diz qual taxa mudada de
+    lado faria bater (ex.: "bate se Pedágio FORA da base"). Ex.: (147,16 − 7,58 pedágio) ÷ 0,88 = 158,61 de base,
+    ICMS 19,03, total 158,61 + 7,58 = 166,19.
+    Alíquota:
+      Pela UF de destino ... a cadastrada para a UF onde o CT-e termina
+                              (tabelas antigas ficam assim).
+      Pela rota ............ mesma UF de início e fim = alíquota interna
+                              cadastrada para a UF; UFs diferentes =
+                              interestadual (campo próprio; em branco, 12%, ou
+                              7% saindo de S/SE, menos ES, para N/NE/CO/ES).
+                              No romaneio, o início é a "UF de origem" da tabela.
+    Use "Pela rota" em tabelas de frete de entrada ou "Ambos".
+  - O "Simulador" calcula com os valores da tela, mesmo antes de salvar.
+  - "Duplicar" cria uma cópia com vigência a partir de hoje (para reajustes).
+
+  No romaneio:
+  - Peso = soma do peso bruto (pesoB) das NFs do CT-e; valor = soma do vNF.
+    Esses dados são guardados na aprovação: notas aprovadas antes desta versão,
+    ou incluídas à mão, aparecem como "sem peso/valor" e não são calculadas.
+  - Cada CT-e mostra "Frete R$ ..."; clique para ver a memória de cálculo.
+    Taxas condicionais têm uma caixinha: desmarque para isentar (ex.: T-CPF quando
+    o cliente retira) ou marque uma taxa manual. O frete é recalculado na hora.
+  - Mudou a tabela de frete? Abra o romaneio e clique em "↻ Recalcular frete".
+  - O frete aparece na lista de romaneios e na aba "Resumo CT-e" do Excel.
+    O PDF (que vai para o motorista) não mostra valores de frete.
+  - Cubagem, TDA, TDC, TPC, TVD e "Pequenos volumes S.V.D." não são calculados.
+
+RELATÓRIOS DE FRETE
+  Usam o frete já calculado e salvo em cada CT-e (nada é recalculado). Se a
+  tabela de frete mudou, abra o romaneio e clique em "↻ Recalcular frete" antes.
+
+  Por romaneio (no romaneio, "Relatório de frete: PDF / Excel"; ou na lista de
+  romaneios, botões "💲 PDF" e "💲 Excel"):
+  - Indicadores, um CT-e por linha (destinatário, cidade, notas, peso, valor das
+    NFs, frete sem ICMS, ICMS, frete total, % sobre as NFs) e a composição por taxa.
+  - No Excel, cada taxa vira uma coluna; a aba "Composição" soma cada taxa.
+
+  Por período (Frete > "📈 Relatório por período"):
+  - Escolha as datas (data do romaneio) e, se quiser, a filial.
+  - Na tela: frete total, % sobre as NFs, frete por kg, CT-e e média por CT-e;
+    tabelas por romaneio (clique para abrir) e por destino; composição por taxa.
+  - PDF e Excel com o mesmo conteúdo. O Excel tem as abas Resumo, Por romaneio,
+    Por destino, Por tabela, Composição e CT-e (todos os CT-e com cada taxa).
+  - CT-e sem frete calculado aparecem num aviso e ficam fora dos totais; peso,
+    valor das NFs e indicadores consideram só os CT-e calculados.
+  - O período alcança o que ainda está no banco ("Dias de histórico").
+
+AUDITORIA DE CT-e (PÓS-FATURA)
+  Frete > "🔍 Auditoria de CT-e". Confere a fatura da transportadora contra a
+  tabela de frete cadastrada.
+  - Dê um nome (ex.: "Fatura 12345 São Miguel"), a tolerância por CT-e (padrão
+    R$ 0,10) e envie os XMLs dos CT-e: arquivos .xml soltos ou um .zip (pode
+    arrastar). XML que não é CT-e (NF-e, eventos) é ignorado; CT-e enviado duas
+    vezes entra uma vez só.
+  - Cada CT-e é recalculado pela tabela vigente na DATA DE EMISSÃO DO CT-e que
+    serve para o remetente ou para o destinatário/recebedor (conforme o campo
+    "vale quando os CNPJs da empresa são") e para a transportadora (emitente do CT-e), com o destino
+    (cidade/UF de fim da prestação; no frete de entrada, a origem), o peso bruto
+    e o valor da carga do próprio CT-e. Destinatário com CPF liga a T-CPF (no
+    frete de entrada, o remetente). CT-e de entrada aparecem com "⇠ entrada".
+  - Situação: OK (dentro da tolerância), cobrado a mais, cobrado a menos, sem
+    tabela, destino fora da tabela, sem peso. CT-e complementar, substituto ou
+    de anulação não é recalculado: aparece para conferir à mão.
+  - Memória de cálculo (clique no CT-e): cada taxa da tabela com a conta feita,
+    ao lado do componente cobrado no CT-e, e a diferença linha a linha. O ICMS
+    é comparado com o componente ICMS ou, se não houver, com o ICMS destacado.
+  - Componente do CT-e que é a soma de duas ou mais taxas da tabela (ex.:
+    "TAXAS DIVERSAS" = Pedágio + GRIS): na memória de cálculo, passe o mouse na
+    linha do componente e clique em "⇄ juntar"; marque as taxas (a tela mostra
+    a soma e se bate com o cobrado) e salve. A auditoria é reprocessada e a
+    linha vira "Pedágio + GRIS" (marcada "apontado"). O apontamento fica
+    gravado para a tabela de frete: vale para todos os CT-e com esse
+    componente, nesta e nas próximas auditorias. Também serve para corrigir um
+    par errado (uma taxa só). "Desfazer apontamento" volta ao automático.
+    Ao duplicar a tabela de frete, a cópia herda os apontamentos.
+  - Agrupamento: CT-e emitidos no MESMO DIA para o mesmo destinatário e o mesmo
+    endereço de entrega, do mesmo remetente, deveriam ser um só. A perda é a
+    soma da tabela de cada CT-e menos a tabela com peso e valor somados.
+  - Avisos: NF-e em mais de um CT-e, alíquota ou BASE de ICMS diferente da
+    tabela (indica taxa fora/dentro da base), origem diferente da tabela, peso
+    cubado maior que o peso usado, componente tratado como ICMS pelo valor.
+  - ICMS com outro nome (ex.: "OUTROS"): se nenhum componente se chama ICMS,
+    o de valor igual ao ICMS destacado no CT-e é comparado com o ICMS.
+  - Tomador (quem paga): aparece na memória e como etiqueta CIF (remetente),
+    FOB (destinatário) ou o papel do tomador; também no Excel.
+  - Incluir em lista direto da auditoria: na memória de cálculo, o botão
+    "📋 incluir em lista" (no topo) ou o 📋 na linha com diferença (ex.: TDA
+    cobrada que a tabela não calculou) abre a escolha da taxa e do que incluir:
+    CNPJ/CPF do destinatário, cidade de destino, CNPJ/CPF do remetente ou
+    cidade de origem do CT-e. O que já está na lista vem marcado (desmarque
+    para tirar). Ao salvar, grava na tabela de frete e reprocessa. A taxa
+    precisa ter a condição "Na lista" (ajuste no editor da tabela).
+  - Cubagem: o programa lê do CT-e o peso real (bruto/declarado), a cubagem
+    (m³) e o "peso base de cálculo". Cada CT-e mostra:
+      📦 cubado ......... cobrado pela cubagem (peso base maior que o real);
+      m³ ................ cubagem informada, mas cobrado pelo peso real;
+      (nada) ............ não cubado.
+    Na tabela de frete, "Fator de cubagem (kg/m³)" (ex.: 300): a auditoria usa
+    o maior entre o peso real e m³ × fator; em branco, usa o peso real e avisa
+    quando o CT-e foi cobrado pela cubagem. Avisa também fator do CT-e
+    diferente do da tabela e peso base diferente do calculado. A memória
+    mostra a conta e quanto a cubagem acrescentou ao frete. Filtro "Cubados",
+    insight com o total de kg taxados × reais, e colunas no Excel (cubagem,
+    m³, peso base, peso taxado, custo da cubagem).
+  - Diferença total = (cobrado − tabela, CT-e por CT-e) + perda por não agrupar.
+    CT-e sem cálculo ficam fora dessa conta e aparecem num aviso.
+  - "+ XMLs" acrescenta arquivos que faltaram; "↻ Reprocessar" recalcula com a
+    tabela atual e a nova tolerância. PDF (resumo + memória de todos os CT-e) e
+    Excel (Resumo, CT-e, Memória, Agrupamento, NF-e em 2+ CT-e).
+    Desmarque "com memória de cálculo" (ao lado dos botões) para gerar só o
+    resumo, as divergências e os agrupamentos: o PDF fica sem as páginas de
+    memória e o Excel sem a aba Memória; o arquivo sai com "_sem_memoria" no
+    nome. A escolha fica lembrada neste computador.
+  - Insights (na mesma tela, logo abaixo dos totais): frases automáticas com o
+    que mais pesa (% que confere, taxa que mais pesa a mais, taxa abaixo da
+    tabela, componentes sem taxa correspondente, custo de não agrupar, destino
+    que concentra a diferença, NF-e em dobro) e gráficos: diferença por taxa,
+    por destino e por dia de emissão, situação dos CT-e, maiores diferenças e
+    agrupamento por destinatário. "Ocultar gráficos" esconde os gráficos
+    (fica lembrado neste computador).
+  - Indicadores de custo no topo dos insights: ticket médio por CT-e (cobrado
+    e pela tabela), % NF (frete ÷ valor das NFs), frete por kg, peso médio,
+    ICMS cobrado. Quadros: custo por destino (ticket, R$/kg, % NF, diferença;
+    clique filtra), por faixa de peso, taxas extras/condicionais (TDE, T-CPF,
+    componentes que só existem no CT-e) e quem paga (CIF/FOB, saída/entrada).
+    Frases extras: destino mais caro em % NF, cargas pequenas × grandes, CT-e
+    com % NF acima do dobro da média, CT-e que concentram 80% do cobrado a
+    mais, ICMS embutido, cubagem.
+  - Lista de CT-e: coluna % NF (passe o mouse para ver o % pela tabela) e
+    ordenação clicando no cabeçalho (clique de novo para inverter). O Excel
+    tem a coluna % NF; o PDF traz ticket médio, % NF e frete por kg.
+  - Filtros da lista de CT-e: situação (botões), "Taxa com diferença" (só os
+    CT-e em que aquela taxa diverge; a linha fica destacada na memória),
+    destino e busca (CT-e, destinatário, cidade, data, NF-e). Clicar numa barra
+    de taxa ou destino aplica o filtro; a linha de resumo mostra quantos CT-e,
+    o cobrado e a diferença do que está filtrado.
+  - Auditorias NÃO são apagadas pelos "Dias de histórico"; exclua quando quiser.
+
+DASHBOARD
+  - Botão "Dashboard" no topo: notas aprovadas, removidas, restauradas e taxa de remoção,
+    remoções por motivo e um resumo por filial.
+  - Filtros de período (De/até, com atalhos de 7, 30, 90 dias ou 12 meses), de filial e de
+    transportadora. O relatório de frete por período e a lista de romaneios também filtram
+    por transportadora.
+  - Mostra só o que está no banco DESTE computador (ações feitas nele).
+
+BANCO DE DADOS (um por computador)
+  - Cada computador tem o seu banco, numa pasta LOCAL, fora do OneDrive. Antes ele ficava ao
+    lado do programa, no OneDrive, e duas máquinas gravando o mesmo arquivo geravam cópias de
+    conflito (etiquetas-NOMEDOPC.db, etiquetas-NOMEDOPC-2.db...), com dados que o programa não via.
+  - Padrão: %LOCALAPPDATA%\EtiquetasNFe\etiquetas.db (não precisa configurar nada).
+  - bancos.ini (opcional, ao lado do programa; pode ficar no OneDrive porque o programa só lê):
+    um bloco por computador, com o nome do Windows (o mesmo das cópias de conflito):
+        [padrao]
+        banco = %LOCALAPPDATA%\EtiquetasNFe\etiquetas.db
+        [BR16W005]
+        filial = 4404 - POA
+        banco = C:\EtiquetasNFe\etiquetas.db
+      banco  = caminho do .db daquele computador ([padrao] vale para os demais);
+      filial = filial que o computador opera (várias separadas por ;): só ela aparece na tela.
+    Modelo comentado em bancos.exemplo.ini. Depois de alterar, feche e abra o programa.
+    Se o bancos.ini tiver erro, o programa não abre (para não trabalhar no banco errado) e
+    mostra o problema na janela.
+  - Primeira vez em cada computador: o programa copia o etiquetas.db antigo (o que fica ao
+    lado do programa) para o caminho do banco, para começar com os mesmos dados. O arquivo
+    antigo não é mais alterado.
+  - Configurações mostra o banco em uso, o computador e a regra aplicada. Se o banco estiver
+    numa pasta do OneDrive/SharePoint ou ao lado do programa, aparece um aviso em vermelho.
+  - Consequência: histórico, romaneios, conferências, auditorias E configurações (filiais,
+    transportadoras, tabelas de frete, cidades, motivos, logos) passam a ser de cada computador.
+    Alterar uma tabela de frete num computador não muda nos outros.
+  - Antes de liberar a versão nova, consolide as cópias de conflito no etiquetas.db antigo: é
+    ele que cada computador copia na primeira vez.
+
+DIAS DE HISTÓRICO
+  - Em "Configurações": quantos dias de histórico o banco guarda (padrão 90; 0 = guardar tudo).
+  - Ao iniciar, o programa apaga os registros mais antigos que esse prazo.
+    O dashboard e o histórico só alcançam esse período.
+  - São apagados o histórico e os romaneios; as notas nas pastas, os motivos,
+    os logos e as configurações não mudam.
+
+MOTIVOS DE CANCELAMENTO
+  - Botão "Motivos" no topo: incluir, editar e excluir motivos.
+  - Na primeira execução já vêm três: Pedido cancelado, Nota emitida com erro, Cliente vai retirar.
+  - Excluir ou renomear um motivo não altera o histórico das notas já removidas.
+  - Os motivos ficam no banco de cada computador (etiquetas.db).
+
+ABA REMOVIDAS
+  - Mostra as notas removidas agrupadas por data, com o motivo e quem removeu.
+  - "Restaurar selecionadas": devolve a nota para a lista de pendentes.
+    Se a subpasta da data ficar vazia, ela é apagada.
+  - "Limpar pasta Removidas": apaga DEFINITIVAMENTE todas as notas removidas da filial
+    (pede confirmação). Só mexe em arquivos .xml e subpastas com nome de data.
+  - Se usar uma pasta de removidas personalizada, ela precisa ser exclusiva da filial;
+    o programa não deixa a mesma pasta em duas filiais.
+
+GERAR UM .EXE (opcional, para PCs sem Python)
+  pip install pyinstaller -r requirements.txt
+  pyinstaller --onefile --add-data "index.html;." --hidden-import romaneio_docs --hidden-import frete --hidden-import relatorios --hidden-import municipios --hidden-import auditoria --name Etiquetas app.py
+  O executável fica em dist\Etiquetas.exe; o banco é criado ao lado dele.
+  Sem --noconsole de propósito: a janela aberta mostra que o programa está rodando.
+
+DETALHES
+  - A aprovação copia o arquivo para o destino e depois apaga da origem, para o
+    SharePoint/OneDrive registrar como arquivo novo (dispara o Fluxo 2).
+  - Se duas pessoas aprovarem a mesma nota, a segunda é ignorada sem erro.
+  - O programa só aceita conexões do próprio PC (127.0.0.1).
