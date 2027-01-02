@@ -78,22 +78,26 @@
       body: arquivo
     });
     const dados = await resposta.json();
-    if (!resposta.ok) throw Error(arquivo.name + ': ' + (dados.erro || 'erro de leitura'));
+    if (!resposta.ok) throw Error((arquivo.webkitRelativePath || arquivo.name) + ': ' + (dados.erro || 'erro de leitura'));
     return dados;
   }
 
-  async function importar(aba) {
+  async function importar(aba, daPasta = false) {
     const arquivos = estadoCotacao.arquivos;
     estadoCotacao.importacao = null;
     el('cotacaoMapeamento').hidden = true;
     el('cotacaoAbaLinha').hidden = true;
-    if (!arquivos.length) return;
+    if (!arquivos.length) {
+      if (daPasta) mensagem('Nenhum XML encontrado na pasta selecionada.');
+      return;
+    }
     if (arquivos.length > 1000 || (arquivos.length > 1 && arquivos.some(f => !f.name.toLowerCase().endsWith('.xml')))) {
       mensagem('Selecione uma planilha, um CSV ou até 1.000 arquivos XML.');
       return;
     }
     mensagem('Lendo os arquivos de entregas…');
     el('cotacaoUpload').disabled = true;
+    el('cotacaoEscolherPasta').disabled = true;
     el('cotacaoAba').disabled = true;
     try {
       let dados;
@@ -117,6 +121,7 @@
       mensagem(erro.message);
     } finally {
       el('cotacaoUpload').disabled = false;
+      el('cotacaoEscolherPasta').disabled = false;
       el('cotacaoAba').disabled = false;
     }
   }
@@ -222,8 +227,21 @@
     calcular({ entregas: [entrega] }, el('cotacaoCalcularManual'));
   };
   el('cotacaoUpload').onchange = evento => {
+    el('cotacaoPasta').value = '';
     estadoCotacao.arquivos = [...evento.currentTarget.files];
     importar();
+  };
+  const seletorPasta = el('cotacaoPasta');
+  const botaoPasta = el('cotacaoEscolherPasta');
+  botaoPasta.hidden = !('webkitdirectory' in seletorPasta);
+  botaoPasta.onclick = () => {
+    seletorPasta.value = '';
+    seletorPasta.click();
+  };
+  seletorPasta.onchange = () => {
+    el('cotacaoUpload').value = '';
+    estadoCotacao.arquivos = Array.from(seletorPasta.files).filter(arquivo => /\.xml$/i.test(arquivo.name));
+    importar(undefined, true);
   };
   el('cotacaoAba').onchange = evento => importar(evento.currentTarget.value);
   el('cotacaoCalcularArquivo').onclick = () => {

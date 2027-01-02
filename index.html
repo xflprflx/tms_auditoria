@@ -579,7 +579,11 @@
       <label class="rotulo-campo">Entregas em XLSX, CSV ou XML
         <input id="cotacaoUpload" type="file" accept=".xlsx,.csv,.xml" multiple>
       </label>
-      <p class="suave">Selecione uma planilha, um CSV ou um conjunto de XMLs de NF-e, CT-e ou com elementos &lt;entrega&gt;.</p>
+      <div class="barra" style="margin-top:8px">
+        <button id="cotacaoEscolherPasta" type="button" hidden>Escolher pasta de XMLs</button>
+        <input id="cotacaoPasta" type="file" webkitdirectory multiple hidden>
+      </div>
+      <p class="suave">Selecione uma planilha, um CSV ou XMLs de NF-e, CT-e ou com elementos &lt;entrega&gt;. Ao escolher uma pasta, os XMLs das subpastas também são incluídos.</p>
       <label class="rotulo-campo" id="cotacaoAbaLinha" hidden>Aba<select id="cotacaoAba"></select></label>
       <div id="cotacaoMapeamento" hidden>
         <details class="ajuda"><summary>Prévia das primeiras entregas</summary><div id="cotacaoPreview" style="overflow:auto"></div></details>
