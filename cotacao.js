@@ -82,6 +82,74 @@
     return dados;
   }
 
+  function bloquearImportacao(bloqueado) {
+    for (const id of ['cotacaoUpload', 'cotacaoEscolherPasta', 'cotacaoAba']) {
+      el(id).disabled = bloqueado;
+    }
+  }
+
+  async function lerPastaArrastada(pasta, arquivos) {
+    const leitor = pasta.createReader();
+    while (true) {
+      const entradas = await new Promise((resolver, rejeitar) => leitor.readEntries(resolver, rejeitar));
+      if (!entradas.length) return;
+      for (const entrada of entradas) {
+        if (entrada.isDirectory) {
+          await lerPastaArrastada(entrada, arquivos);
+        } else if (entrada.isFile && /\.xml$/i.test(entrada.name)) {
+          if (arquivos.length >= 1000) throw Error('Importe até 1.000 XMLs por vez.');
+          arquivos.push(await new Promise((resolver, rejeitar) => entrada.file(resolver, rejeitar)));
+        }
+      }
+    }
+  }
+
+  async function receberArraste(evento) {
+    evento.preventDefault();
+    el('cotacaoSoltar').classList.remove('is-arrastando');
+    if (el('cotacaoUpload').disabled) return;
+    const transferencia = evento.dataTransfer;
+    const arquivosDiretos = Array.from(transferencia.files);
+    const entradas = Array.from(transferencia.items || []).filter(item => item.kind === 'file')
+      .map(item => ({
+        entrada: (item.getAsEntry || item.webkitGetAsEntry)?.call(item),
+        arquivo: item.getAsFile()
+      }));
+    const temPasta = entradas.some(({entrada}) => entrada?.isDirectory);
+    el('cotacaoUpload').value = '';
+    el('cotacaoPasta').value = '';
+    if (!temPasta) {
+      if (!arquivosDiretos.length) {
+        mensagem('Arraste arquivos ou use o seletor de pasta.');
+        return;
+      }
+      estadoCotacao.arquivos = arquivosDiretos;
+      await importar();
+      return;
+    }
+
+    estadoCotacao.importacao = null;
+    el('cotacaoMapeamento').hidden = true;
+    el('cotacaoAbaLinha').hidden = true;
+    bloquearImportacao(true);
+    mensagem('Procurando XMLs nas pastas…');
+    const arquivos = [];
+    try {
+      for (const {entrada, arquivo} of entradas) {
+        if (entrada?.isDirectory) await lerPastaArrastada(entrada, arquivos);
+        else if (arquivo) arquivos.push(arquivo);
+        if (arquivos.length > 1000) throw Error('Importe até 1.000 XMLs por vez.');
+      }
+    } catch (erro) {
+      mensagem('Falha ao ler a pasta: ' + erro.message);
+      return;
+    } finally {
+      bloquearImportacao(false);
+    }
+    estadoCotacao.arquivos = arquivos;
+    await importar(undefined, true);
+  }
+
   async function importar(aba, daPasta = false) {
     const arquivos = estadoCotacao.arquivos;
     estadoCotacao.importacao = null;
@@ -92,13 +160,11 @@
       return;
     }
     if (arquivos.length > 1000 || (arquivos.length > 1 && arquivos.some(f => !f.name.toLowerCase().endsWith('.xml')))) {
-      mensagem('Selecione uma planilha, um CSV ou até 1.000 arquivos XML.');
+      mensagem('Selecione um XLSX, um CSV, um ZIP com XMLs ou até 1.000 arquivos XML.');
       return;
     }
     mensagem('Lendo os arquivos de entregas…');
-    el('cotacaoUpload').disabled = true;
-    el('cotacaoEscolherPasta').disabled = true;
-    el('cotacaoAba').disabled = true;
+    bloquearImportacao(true);
     try {
       let dados;
       if (arquivos.length === 1) dados = await lerArquivo(arquivos[0], aba);
@@ -120,9 +186,7 @@
     } catch (erro) {
       mensagem(erro.message);
     } finally {
-      el('cotacaoUpload').disabled = false;
-      el('cotacaoEscolherPasta').disabled = false;
-      el('cotacaoAba').disabled = false;
+      bloquearImportacao(false);
     }
   }
 
@@ -243,6 +307,16 @@
     estadoCotacao.arquivos = Array.from(seletorPasta.files).filter(arquivo => /\.xml$/i.test(arquivo.name));
     importar(undefined, true);
   };
+  const areaSoltar = el('cotacaoSoltar');
+  areaSoltar.ondragover = evento => {
+    evento.preventDefault();
+    evento.dataTransfer.dropEffect = el('cotacaoUpload').disabled ? 'none' : 'copy';
+    areaSoltar.classList.toggle('is-arrastando', !el('cotacaoUpload').disabled);
+  };
+  areaSoltar.ondragleave = evento => {
+    if (!areaSoltar.contains(evento.relatedTarget)) areaSoltar.classList.remove('is-arrastando');
+  };
+  areaSoltar.ondrop = receberArraste;
   el('cotacaoAba').onchange = evento => importar(evento.currentTarget.value);
   el('cotacaoCalcularArquivo').onclick = () => {
     const dados = estadoCotacao.importacao;

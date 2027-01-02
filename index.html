@@ -229,6 +229,8 @@
   .progresso div { height: 100%; background: var(--azul); width: 0; transition: width .2s; }
   .acoes-tabela { display: flex; gap: 6px; justify-content: flex-end; }
   .acoes-tabela button { padding: 4px 10px; font-size: 13px; }
+  #cotacaoSoltar { border: 2px dashed #b8c1ce; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  #cotacaoSoltar.is-arrastando { border-color: #005cc5; background: #eaf4ff; }
 </style>
 </head>
 <body>
@@ -576,14 +578,16 @@
       <button id="cotacaoCalcularManual" class="primario" type="submit">Calcular fretes</button>
     </form>
     <div id="cotacaoImportar" class="painel" hidden>
-      <label class="rotulo-campo">Entregas em XLSX, CSV ou XML
-        <input id="cotacaoUpload" type="file" accept=".xlsx,.csv,.xml" multiple>
-      </label>
-      <div class="barra" style="margin-top:8px">
+      <div id="cotacaoSoltar">
+        <p><strong>Arraste arquivos ou uma pasta para cá</strong></p>
+        <p class="suave">XLSX, CSV, XML ou ZIP com XMLs de NF-e, CT-e ou com elementos &lt;entrega&gt;.</p>
+        <label class="rotulo-campo">Escolher arquivos
+          <input id="cotacaoUpload" type="file" accept=".xlsx,.csv,.xml,.zip" multiple>
+        </label>
         <button id="cotacaoEscolherPasta" type="button" hidden>Escolher pasta de XMLs</button>
         <input id="cotacaoPasta" type="file" webkitdirectory multiple hidden>
       </div>
-      <p class="suave">Selecione uma planilha, um CSV ou XMLs de NF-e, CT-e ou com elementos &lt;entrega&gt;. Ao escolher uma pasta, os XMLs das subpastas também são incluídos.</p>
+      <p class="suave">Pastas e ZIPs incluem os XMLs das subpastas. O ZIP pode ter até 20 MB.</p>
       <label class="rotulo-campo" id="cotacaoAbaLinha" hidden>Aba<select id="cotacaoAba"></select></label>
       <div id="cotacaoMapeamento" hidden>
         <details class="ajuda"><summary>Prévia das primeiras entregas</summary><div id="cotacaoPreview" style="overflow:auto"></div></details>

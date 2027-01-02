@@ -17,7 +17,7 @@ import frete
 MAX_ENTREGAS = 1000
 MAX_COLUNAS = 200
 MAX_LINHAS_ARQUIVO = 10000
-MAX_XML_XLSX_EXPANDIDO = 64 * 1024 * 1024
+MAX_CONTEUDO_EXPANDIDO = 64 * 1024 * 1024
 UFS = set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
 
 ROTULOS = {
@@ -112,7 +112,7 @@ def _ler_xlsx(conteudo, aba):
     except ImportError as exc:
         raise ValueError("Instale openpyxl para importar arquivos XLSX.") from exc
     with zipfile.ZipFile(io.BytesIO(conteudo)) as zip_xlsx:
-        if sum(item.file_size for item in zip_xlsx.infolist()) > MAX_XML_XLSX_EXPANDIDO:
+        if sum(item.file_size for item in zip_xlsx.infolist()) > MAX_CONTEUDO_EXPANDIDO:
             raise ValueError("A planilha é grande demais após a descompactação.")
     pasta = load_workbook(io.BytesIO(conteudo), read_only=True, data_only=True, keep_links=False)
     try:
@@ -194,7 +194,7 @@ def _xml_generico(no):
     return campos_xml
 
 
-def _ler_xml(conteudo):
+def _registros_xml(conteudo):
     raiz = ET.fromstring(conteudo)
     for el in raiz.iter():
         el.tag = el.tag.rsplit("}", 1)[-1]
@@ -206,9 +206,36 @@ def _ler_xml(conteudo):
     if len(documentos) > MAX_ENTREGAS:
         raise ValueError(f"Importe até {MAX_ENTREGAS} entregas por vez.")
     conversores = {"infNFe": _nfe, "infCte": _cte}
-    dados = [conversores.get(el.tag, _xml_generico)(el) for el in documentos]
+    return [conversores.get(el.tag, _xml_generico)(el) for el in documentos]
+
+
+def _tabela_xml(dados):
     colunas = list(dict.fromkeys(k for linha in dados for k in linha))
     return _tabela([colunas, *([linha.get(c) for c in colunas] for linha in dados)])
+
+
+def _ler_zip(conteudo):
+    dados = []
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as arquivo:
+        xmls = [
+            item for item in arquivo.infolist()
+            if not item.is_dir() and item.filename.lower().endswith(".xml")
+            and "__MACOSX" not in item.filename.replace("\\", "/").split("/")
+        ]
+        if not xmls:
+            raise ValueError("Nenhum XML encontrado no ZIP.")
+        if len(xmls) > MAX_ENTREGAS:
+            raise ValueError(f"Use até {MAX_ENTREGAS} arquivos XML por ZIP.")
+        if sum(item.file_size for item in xmls) > MAX_CONTEUDO_EXPANDIDO:
+            raise ValueError("Os XMLs do ZIP excedem 64 MB após a descompactação.")
+        for item in xmls:
+            try:
+                dados.extend(_registros_xml(arquivo.read(item)))
+            except (ET.ParseError, ValueError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as exc:
+                raise ValueError(f"Não foi possível ler o XML '{item.filename}' no ZIP: {exc}") from exc
+            if len(dados) > MAX_ENTREGAS:
+                raise ValueError(f"Importe até {MAX_ENTREGAS} entregas por vez.")
+    return _tabela_xml(dados)
 
 
 def importar(nome, conteudo, aba=""):
@@ -216,11 +243,16 @@ def importar(nome, conteudo, aba=""):
     try:
         if extensao == ".xlsx":
             resultado = _ler_xlsx(conteudo, aba)
-        elif extensao in (".csv", ".xml"):
-            colunas, registros = _ler_csv(conteudo) if extensao == ".csv" else _ler_xml(conteudo)
+        elif extensao in (".csv", ".xml", ".zip"):
+            leitores = {
+                ".csv": _ler_csv,
+                ".xml": lambda arquivo: _tabela_xml(_registros_xml(arquivo)),
+                ".zip": _ler_zip,
+            }
+            colunas, registros = leitores[extensao](conteudo)
             resultado = {"colunas": colunas, "registros": registros}
         else:
-            raise ValueError("Selecione um arquivo XLSX, CSV ou XML.")
+            raise ValueError("Selecione XLSX, CSV, XML ou um ZIP com XMLs.")
     except (ET.ParseError, zipfile.BadZipFile, csv.Error, OSError, KeyError) as exc:
         raise ValueError("Não foi possível ler o arquivo. Confira o formato e o conteúdo.") from exc
     nomes = [frete.normalizar(c.rsplit("/", 1)[-1]) for c in resultado["colunas"]]
