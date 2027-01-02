@@ -66,6 +66,16 @@ def criar_tabelas(con):
             resultado     TEXT         -- JSON: memória de cálculo, pareamento e avisos
         );
         CREATE INDEX IF NOT EXISTS ix_aud_cte ON auditoria_cte (auditoria_id);
+        CREATE TABLE IF NOT EXISTS auditoria_execucao (
+            id INTEGER PRIMARY KEY,
+            auditoria_id INTEGER NOT NULL,
+            processado_em TEXT NOT NULL,
+            tolerancia REAL NOT NULL,
+            esperado REAL NOT NULL,
+            diferenca REAL NOT NULL,
+            dados TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS ix_aud_execucao ON auditoria_execucao (auditoria_id, id);
         -- componente do CT-e que corresponde a uma ou mais taxas da tabela (ex.: "TAXAS" = Pedágio + GRIS).
         -- Vale para todos os CT-e auditados com a mesma tabela de frete.
         CREATE TABLE IF NOT EXISTS auditoria_equivalencia (
@@ -351,6 +361,12 @@ def parear(itens_calc, tipos, comps, icms_calc, icms_memoria="imposto", icms_cte
         for c in calc:
             if c["id"] in usados:
                 continue
+            if c["id"].startswith(frete.PREFIXO_MINIMO):
+                # Um complemento não deve tomar o lugar de uma taxa com nome parecido.
+                pontos = len(n) if n == _norm(c["nome"]) else 0
+                if pontos > nota:
+                    melhor, nota = c, pontos
+                continue
             if c["id"] == "_icms":
                 chaves = ["ICMS", "IMPOSTO", "IMPOSTOS", "TRIBUTO"]
             else:
@@ -609,7 +625,17 @@ def processar(con, aud_id, tolerancia):
                 por_nfe.setdefault(n, []).append(c["numero"])
     nfe_dup = {n: cts for n, cts in por_nfe.items() if len(cts) > 1}
 
-    resultados, equivs = {}, {}
+    resultados, tabelas = {}, {}
+
+    def registrar_tabela(tab):
+        tid = tab["id"]
+        if tid not in tabelas:
+            copia = dict(tab)
+            copia["regras"] = json.loads(copia["regras"] or "{}")
+            copia["equivalencias"] = carregar_equivalencias(con, tid)
+            tabelas[tid] = copia
+        return tid
+
     for c in ctes:
         r = {"avisos": [], "pareamento": [], "itens": [], "grupo": None, "peso_info": info_peso(c)}
         if c["_id"] in repetidos:
@@ -620,11 +646,9 @@ def processar(con, aud_id, tolerancia):
         else:
             res, tab = _calcular(con, c)
             r["tabela"] = tab["nome"] if tab else ""
-            r["tabela_id"] = tab["id"] if tab else None
+            r["tabela_id"] = registrar_tabela(tab) if tab else None
             r["inverso"] = bool(res.get("inverso"))
             r["peso_info"] = res.get("peso_info") or r["peso_info"]
-            if tab and tab["id"] not in equivs:
-                equivs[tab["id"]] = carregar_equivalencias(con, tab["id"])
             if res["status"] != "ok":
                 r.update(status=res["status"], esperado=None, msg=res["msg"])
             else:
@@ -636,7 +660,7 @@ def processar(con, aud_id, tolerancia):
                          soma_fora_base=res.get("soma_fora_base") or 0, icms_regra=res.get("icms_regra", ""),
                          pareamento=parear(res["itens"], res["tipos"], c["comps"],
                                            res["icms"] if res["icms_modo"] != "nao" else 0, memoria_icms(res), c["icms"]["valor"],
-                                           equivs.get(tab["id"])))
+                                           tabelas[tab["id"]]["equivalencias"]))
                 r["avisos"] += res.get("avisos", [])
                 ic = c["icms"]
                 if ic["aliquota"] is not None and res["icms_modo"] != "nao" and \
@@ -686,9 +710,10 @@ def processar(con, aud_id, tolerancia):
             g["peso"] = max(g["peso"], round(sum(m3s) * fator, 3))  # cubagem da carga consolidada
         if all(r.get("esperado") is not None for r in ind):
             junto = dict(membros[0])
-            res, _ = _calcular(con, junto, peso=g["peso"], valor=g["valor"])
+            res, tab = _calcular(con, junto, peso=g["peso"], valor=g["valor"])
             if res["status"] == "ok":
                 g.update(esperado_separados=round(sum(r["esperado"] for r in ind), 2), esperado_agrupado=res["total"],
+                         tabela_id=registrar_tabela(tab),
                          itens=res["itens"], sem_icms=res["soma"], icms=res["icms"], icms_aliquota=res["icms_aliquota"])
                 g["perda"] = round(g["esperado_separados"] - g["esperado_agrupado"], 2)
                 g["diferenca"] = round(g["cobrado"] - g["esperado_agrupado"], 2)
@@ -736,9 +761,24 @@ def processar(con, aud_id, tolerancia):
         "sem_calculo": round(sum(c["vtprest"] for c in normais if resultados[c["_id"]].get("esperado") is None), 2),
         "tolerancia": tolerancia,
     }
+    processado_em = datetime.now().isoformat(sep=" ", timespec="seconds")
+    historico = {
+        "tabelas": list(tabelas.values()),
+        "ctes": [
+            {"id": c["_id"], "numero": c["numero"], "chave": c["chave"], "cobrado": c["vtprest"],
+             **{k: resultados[c["_id"]].get(k) for k in ("tabela_id", "esperado", "diferenca", "status", "inverso")}}
+            for c in ctes
+        ],
+        "resumo": resumo,
+    }
+    con.execute(
+        "INSERT INTO auditoria_execucao (auditoria_id, processado_em, tolerancia, esperado, diferenca, dados) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (aud_id, processado_em, tolerancia, resumo["esperado"], resumo["diferenca"],
+         json.dumps(historico, ensure_ascii=False)),
+    )
     con.execute("UPDATE auditoria SET processado_em = ?, tolerancia = ?, resumo = ? WHERE id = ?",
-                (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), tolerancia, json.dumps(resumo, ensure_ascii=False),
-                 aud_id))
+                (processado_em, tolerancia, json.dumps(resumo, ensure_ascii=False), aud_id))
     return resumo
 
 

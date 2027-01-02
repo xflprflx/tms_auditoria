@@ -253,7 +253,12 @@ def calcular(regras, ctx, ajustes=None):
     listas = {l["id"]: l for l in regras.get("listas", [])}
     itens, base, avisos = [], 0.0, []
     taxas = regras.get("taxas", [])
+    complementos = []
     for fase in (1, 2):  # % sobre o frete por último, sobre a soma das demais
+        if fase == 2:
+            complementos = _complementos_minimos(regras, itens)
+            itens.extend(complementos)
+            base += sum(i["valor"] for i in complementos)
         for t in taxas:
             if (t.get("tipo") == "pct_frete") != (fase == 2):
                 continue
@@ -306,7 +311,7 @@ def calcular(regras, ctx, ajustes=None):
     soma = r2(sum(i["valor"] for i in itens if i["ativa"]))
     # taxas fora da base do ICMS (ex.: pedágio, quando a regra se aplica) são somadas depois do imposto
     fora_base = {}
-    for t in taxas:
+    for t in [*taxas, *complementos]:
         fora, motivo = fora_da_base(t, ctx)
         if fora:
             fora_base[t["id"]] = motivo
@@ -341,6 +346,60 @@ def calcular(regras, ctx, ajustes=None):
             "soma_base": soma_base, "soma_fora_base": soma_fora, "base_icms": base_icms,
             "icms_modo": modo, "icms_aliquota": aliquota, "icms_regra": origem_aliq, "icms": icms, "total": total,
             "avisos": avisos}
+
+
+PREFIXO_MINIMO = "_minimo_grupo:"
+
+
+def _complementos_minimos(regras, itens):
+    valores = {i["id"]: i["valor"] for i in itens if i["ativa"]}
+    complementos = []
+    for grupo in regras.get("minimos_grupo", []):
+        aplicaveis = [valores[tid] for tid in grupo["taxas"] if tid in valores]
+        if not aplicaveis:
+            continue
+        subtotal = r2(sum(aplicaveis))
+        diferenca = r2(grupo["minimo"] - subtotal)
+        if diferenca > 0:
+            complementos.append({
+                "id": PREFIXO_MINIMO + grupo["id"],
+                "nome": "Complemento de mínimo · " + grupo["nome"],
+                "ativa": True,
+                "valor": diferenca,
+                "base_icms": grupo["base_icms"],
+                "memoria": f"Mínimo {brl(grupo['minimo'])} − subtotal do grupo {brl(subtotal)}",
+            })
+    return complementos
+
+
+def _validar_minimos_grupo(grupos, taxas):
+    if not isinstance(grupos, list):
+        raise ValueError("minimos_grupo deve ser uma lista.")
+    tipos = {t["id"]: t["tipo"] for t in taxas}
+    ids, usadas, saida = set(), set(), []
+    for grupo in grupos:
+        if not isinstance(grupo, dict):
+            raise ValueError("Cada mínimo de grupo deve ser um objeto.")
+        gid, nome = grupo.get("id"), str(grupo.get("nome") or "").strip()
+        if not isinstance(gid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", gid) or gid in ids or not nome:
+            raise ValueError("Cada mínimo de grupo precisa de nome e ID único (letras, números, hífen ou sublinhado).")
+        membros = grupo.get("taxas")
+        if (not isinstance(membros, list) or len(membros) < 2
+                or any(not isinstance(t, str) or t not in tipos for t in membros)
+                or len(set(membros)) != len(membros)):
+            raise ValueError(f"{nome}: informe pelo menos duas taxas válidas e distintas.")
+        if usadas.intersection(membros) or any(tipos[t] == "pct_frete" for t in membros):
+            raise ValueError(f"{nome}: uma taxa só pode pertencer a um grupo, e % sobre o frete não pode integrar o mínimo.")
+        minimo = numero(grupo.get("minimo"))
+        if minimo is None or not math.isfinite(minimo) or minimo <= 0 or r2(minimo) <= 0:
+            raise ValueError(f"{nome}: informe um mínimo de pelo menos R$ 0,01.")
+        base_icms = grupo.get("base_icms", "dentro")
+        if base_icms not in ("dentro", "fora"):
+            raise ValueError(f"{nome}: use 'dentro' ou 'fora' na base do ICMS do complemento.")
+        ids.add(gid)
+        usadas.update(membros)
+        saida.append({"id": gid, "nome": nome, "taxas": membros, "minimo": r2(minimo), "base_icms": base_icms})
+    return saida
 
 
 BASES_ICMS = {"dentro": "Na base do ICMS", "fora": "Fora da base do ICMS", "condicional": "Fora da base só se..."}
@@ -474,6 +533,8 @@ def validar_regras(regras):
         nome = (t.get("nome") or "").strip()
         if not t.get("id") or not nome:
             raise ValueError("Toda taxa precisa de nome.")
+        if not isinstance(t["id"], str) or t["id"].startswith(PREFIXO_MINIMO):
+            raise ValueError("ID de taxa inválido ou reservado para complemento de mínimo.")
         if t.get("tipo") not in TIPOS:
             raise ValueError(f"Taxa {nome}: tipo inválido.")
         if (t.get("condicao") or "sempre") not in CONDICOES:
@@ -498,6 +559,7 @@ def validar_regras(regras):
                           "rota": (t.get("base_cond") or {}).get("rota") if (t.get("base_cond") or {}).get("rota") in ROTAS else ""},
             "padrao": limpar(t.get("padrao")),
             "por_destino": {d: limpar(p) for d, p in (t.get("por_destino") or {}).items() if d in ids_destinos}})
+    limpa["minimos_grupo"] = _validar_minimos_grupo(regras.get("minimos_grupo", []), limpa["taxas"])
     return limpa
 
 

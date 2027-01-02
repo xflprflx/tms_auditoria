@@ -329,6 +329,12 @@
           <button id="audXlsx">⬇ Excel</button>
         </div>
         <div class="kpis" id="audKpis"></div>
+        <details class="painel">
+          <summary>Histórico de processamento</summary>
+          <label for="auditRuns">Processamento</label>
+          <select id="auditRuns" disabled></select>
+          <div id="auditRunDetail" aria-live="polite"></div>
+        </details>
         <div class="painel" id="audInsights">
           <div class="ins-topo"><h3 class="sub">📊 Insights</h3>
             <button id="audInsToggle" style="padding:4px 10px;font-size:13px">Ocultar gráficos</button></div>
@@ -496,6 +502,12 @@
             <button id="btnAddTaxa" type="button">+ Taxa</button>
           </div>
           <div id="ftTaxas"></div>
+          <details class="ajuda">
+            <summary>Mínimos sobre conjuntos de taxas</summary>
+            <p class="suave">O complemento cobre apenas a diferença entre o mínimo e a soma das taxas aplicáveis no grupo.</p>
+            <div id="ftMinimos"></div>
+            <button id="ftAddMinimo" type="button">+ Grupo de taxas</button>
+          </details>
           <details class="ajuda">
             <summary>Tipos de taxa e faixas de peso</summary>
             <ul>
@@ -795,9 +807,76 @@ async function abrirAuditoria(id) {
   catch (e) { avisar(e.message, true); }
 }
 
+let historyRequest = 0;
+async function loadAuditHistory(id) {
+  const request = ++historyRequest;
+  const select = $("auditRuns");
+  select.disabled = true;
+  select.replaceChildren(new Option("Carregando…", ""));
+  $("auditRunDetail").textContent = "";
+  try {
+    const {execucoes} = await api("/api/auditoria/historico?id=" + id);
+    if (request !== historyRequest) return;
+    if (!execucoes.length) {
+      select.replaceChildren(new Option("Nenhum processamento com versão registrada", ""));
+      return;
+    }
+    select.replaceChildren(...execucoes.map(run => new Option(
+      "#" + run.id + " · " + run.processado_em + " · Esperado " + brl(run.esperado) +
+      " · Diferença " + brl(run.diferenca), run.id
+    )));
+    select.disabled = false;
+    await loadAuditRun(id, select.value);
+  } catch (e) {
+    if (request === historyRequest) $("auditRunDetail").textContent = e.message;
+  }
+}
+
+async function loadAuditRun(id, execution) {
+  const request = ++historyRequest;
+  const detail = $("auditRunDetail");
+  detail.textContent = "Carregando…";
+  try {
+    const {tabelas, ctes} = await api("/api/auditoria/execucao?id=" + id + "&execucao=" + execution);
+    if (request !== historyRequest) return;
+    detail.textContent = "";
+    if (!tabelas.length) {
+      detail.textContent = "Nenhuma tabela de frete selecionada neste processamento.";
+      return;
+    }
+    for (const tabela of tabelas) {
+      const block = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "#" + tabela.id + " · " + tabela.nome + " · versão de " +
+        (tabela.atualizado_em || "data não registrada");
+      const documents = document.createElement("ul");
+      for (const cte of ctes.filter(cte => cte.tabela_id === tabela.id)) {
+        const row = document.createElement("li");
+        row.textContent = "CT-e " + (cte.numero || cte.chave) + " · " + cte.status +
+          " · Esperado " + brl(cte.esperado) + " · Diferença " + brl(cte.diferenca);
+        documents.append(row);
+      }
+      const rules = document.createElement("pre");
+      rules.textContent = JSON.stringify(tabela, null, 2);
+      const version = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent = "Ver configuração arquivada";
+      rules.style.whiteSpace = 'pre-wrap';
+      version.append(label, rules);
+      block.append(title, documents, version);
+      detail.append(block);
+    }
+  } catch (e) {
+    if (request === historyRequest) detail.textContent = e.message;
+  }
+}
+$("auditRuns").onchange = () => loadAuditRun(estado.aud.auditoria.id, $("auditRuns").value);
+
+
 function desenharAuditoria(d) {
   telaAud(true);
   estado.aud = d;
+  loadAuditHistory(d.auditoria.id);
   estado.audFiltro = estado.audFiltro || 'todos';
   estado.audAbertos = estado.audAbertos || new Set();
   const a = d.auditoria, r = a.resumo || {};
@@ -1477,7 +1556,7 @@ function editarTabelaFrete(t, cat) {
   r.icms = r.icms || { modo: 'nao', padrao: null, ufs: {} };
   r.icms.modo = r.icms.modo || 'nao';
   r.icms.ufs = r.icms.ufs || {};
-  ['listas', 'destinos', 'taxas'].forEach(k => r[k] = r[k] || []);
+  ['listas', 'destinos', 'taxas', 'minimos_grupo'].forEach(k => r[k] = r[k] || []);
   r.cubagem = r.cubagem || { fator: null };
   $('ftFatorCub').value = numTela(r.cubagem.fator);
   $('ftFatorCub').oninput = () => { r.cubagem.fator = $('ftFatorCub').value; atualizarResumoCalculo(); };
@@ -1776,7 +1855,65 @@ function resumoValoresDestino(t) {
   return n ? ' · ' + n + (n === 1 ? ' exceção' : ' exceções') : '';
 }
 
+function tirarTaxaDosMinimos(id) {
+  for (const grupo of estado.ft.regras.minimos_grupo) {
+    grupo.taxas = grupo.taxas.filter(taxa => taxa !== id);
+  }
+}
+
+function desenharMinimosFrete() {
+  const {minimos_grupo: grupos, taxas} = estado.ft.regras;
+  const area = $('ftMinimos');
+  area.replaceChildren();
+  for (const grupo of grupos) {
+    const bloco = document.createElement('fieldset');
+    bloco.className = 'painel';
+    bloco.innerHTML = `
+      <legend>Grupo de taxas</legend>
+      <div class="linha">
+        <label>Nome <input data-grupo="nome" type="text"></label>
+        <label>Mínimo (R$) <input data-grupo="minimo" type="text" inputmode="decimal"></label>
+        <label>Complemento na base do ICMS
+          <select data-grupo="base_icms"><option value="dentro">Incluir</option><option value="fora">Excluir</option></select>
+        </label>
+        <button type="button" data-remover>Remover grupo</button>
+      </div>
+      <fieldset data-taxas><legend>Taxas incluídas no mínimo</legend></fieldset>`;
+    for (const campo of bloco.querySelectorAll('[data-grupo]')) {
+      const chave = campo.dataset.grupo;
+      campo.value = grupo[chave] ?? '';
+      campo.oninput = () => { grupo[chave] = campo.value; };
+    }
+    const membros = bloco.querySelector('[data-taxas]');
+    for (const taxa of taxas.filter(t => t.tipo !== 'pct_frete')) {
+      const label = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = grupo.taxas.includes(taxa.id);
+      check.disabled = !check.checked && grupos.some(g => g !== grupo && g.taxas.includes(taxa.id));
+      check.onchange = () => {
+        grupo.taxas = check.checked ? [...grupo.taxas, taxa.id] : grupo.taxas.filter(id => id !== taxa.id);
+        desenharMinimosFrete();
+      };
+      label.append(check, ' ' + (taxa.nome || taxa.id) + ' ');
+      membros.append(label);
+    }
+    bloco.querySelector('[data-remover]').onclick = () => {
+      grupos.splice(grupos.indexOf(grupo), 1);
+      desenharMinimosFrete();
+    };
+    area.append(bloco);
+  }
+}
+
+$('ftAddMinimo').onclick = () => {
+  estado.ft.regras.minimos_grupo.push({id: novoId('min'), nome: '', minimo: '', base_icms: 'dentro', taxas: []});
+  desenharMinimosFrete();
+  $('ftMinimos').lastElementChild.querySelector('input').focus();
+};
+
 function desenharTaxas() {
+  desenharMinimosFrete();
   const { taxas, destinos } = estado.ft.regras, cat = estado.cat;
   const abertas = new Set([...$('ftTaxas').querySelectorAll('details[open][data-opcao]')]
     .map(d => d.closest('[data-taxa-id]').dataset.taxaId + ':' + d.dataset.opcao));
@@ -1855,8 +1992,10 @@ function desenharTaxas() {
       const campo = inp.dataset.t;
       inp[inp.tagName === 'SELECT' ? 'onchange' : 'oninput'] = () => {
         t[campo] = inp.value;
+        if (campo === 'nome') desenharMinimosFrete();
         if (campo === 'condicao') linha.querySelector('.taxa-lista').hidden = inp.value !== 'lista';
         if (campo === 'tipo') {
+          if (t.tipo === 'pct_frete') tirarTaxaDosMinimos(t.id);
           desenharTaxas();
           $('ftTaxas').children[i].querySelector('[data-t=tipo]').focus();
         }
@@ -1873,6 +2012,7 @@ function desenharTaxas() {
     linha.querySelector('[data-tira]').onclick = () => {
       if (!confirm(`Excluir a taxa ${t.nome}?`)) return;
       taxas.splice(i, 1);
+      tirarTaxaDosMinimos(t.id);
       desenharTaxas();
       $('btnAddTaxa').focus();
     };

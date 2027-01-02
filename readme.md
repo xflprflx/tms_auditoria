@@ -47,3 +47,29 @@ O executável ficará em `dist\AuditoriaCTe.exe`. A configuração do banco pode
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+### Histórico de processamento
+
+Na tela de uma auditoria, selecione um processamento no histórico para consultar as tabelas, regras e equivalências usadas e os resultados de cada CT-e. Reprocessar usa as tabelas vigentes para a data de emissão de cada CT-e e grava um novo registro. Os processamentos anteriores a este recurso passam a registrar versões no próximo reprocessamento.
+
+### Mínimo sobre um conjunto de taxas
+
+Adicione a propriedade `minimos_grupo` às regras JSON da tabela. Exemplo de grupo cujo frete peso e frete valor somados devem chegar a R$ 40:
+
+```json
+{
+  "minimos_grupo": [
+    {
+      "id": "frete",
+      "nome": "Frete contratual",
+      "taxas": ["frete_peso", "frete_valor"],
+      "minimo": 40,
+      "base_icms": "dentro"
+    }
+  ]
+}
+```
+
+Use os IDs cadastrados em `taxas`. Se as taxas aplicáveis somarem R$ 35, a memória mostra um complemento de R$ 5. As taxas fora do grupo, como pedágio neste exemplo, seguem suas próprias regras. O complemento entra na base de taxas percentuais sobre o frete. Para o ICMS, sua inclusão depende de `base_icms` (`dentro` ou `fora`).
+
+O cálculo soma os valores já arredondados após os limites individuais e só considera grupos com alguma taxa aplicável. Cada taxa pode estar em apenas um grupo. Taxas do tipo `pct_frete` são calculadas depois dos complementos.
