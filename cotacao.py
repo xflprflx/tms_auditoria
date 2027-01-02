@@ -14,7 +14,6 @@ from pathlib import Path
 import auditoria
 import frete
 
-MAX_ENTREGAS = 1000
 MAX_COLUNAS = 200
 MAX_LINHAS_ARQUIVO = 10000
 MAX_CONTEUDO_EXPANDIDO = 64 * 1024 * 1024
@@ -82,8 +81,6 @@ def _tabela(linhas):
         if cabecalho is None:
             cabecalho = celulas
         else:
-            if len(registros) >= MAX_ENTREGAS:
-                raise ValueError(f"Importe até {MAX_ENTREGAS} entregas por vez.")
             registros.append({"linha": numero, "valores": celulas})
     if not registros:
         raise ValueError("O arquivo precisa conter um cabeçalho e ao menos uma entrega.")
@@ -203,8 +200,6 @@ def _registros_xml(conteudo):
         documentos = [el for el in raiz.iter() if el.tag.lower() == "entrega"]
     if not documentos:
         raise ValueError("Use XML de NF-e, CT-e ou um XML com elementos <entrega>.")
-    if len(documentos) > MAX_ENTREGAS:
-        raise ValueError(f"Importe até {MAX_ENTREGAS} entregas por vez.")
     conversores = {"infNFe": _nfe, "infCte": _cte}
     return [conversores.get(el.tag, _xml_generico)(el) for el in documentos]
 
@@ -224,8 +219,6 @@ def _ler_zip(conteudo):
         ]
         if not xmls:
             raise ValueError("Nenhum XML encontrado no ZIP.")
-        if len(xmls) > MAX_ENTREGAS:
-            raise ValueError(f"Use até {MAX_ENTREGAS} arquivos XML por ZIP.")
         if sum(item.file_size for item in xmls) > MAX_CONTEUDO_EXPANDIDO:
             raise ValueError("Os XMLs do ZIP excedem 64 MB após a descompactação.")
         for item in xmls:
@@ -233,8 +226,6 @@ def _ler_zip(conteudo):
                 dados.extend(_registros_xml(arquivo.read(item)))
             except (ET.ParseError, ValueError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as exc:
                 raise ValueError(f"Não foi possível ler o XML '{item.filename}' no ZIP: {exc}") from exc
-            if len(dados) > MAX_ENTREGAS:
-                raise ValueError(f"Importe até {MAX_ENTREGAS} entregas por vez.")
     return _tabela_xml(dados)
 
 
@@ -321,7 +312,7 @@ def _registros(dados):
         return list(enumerate(entregas, 1))
     mapa, registros, padroes = dados.get("mapa"), dados.get("registros"), dados.get("padroes", {})
     if (not isinstance(mapa, dict) or not isinstance(padroes, dict)
-            or not isinstance(registros, list) or len(registros) > MAX_ENTREGAS):
+            or not isinstance(registros, list)):
         raise ValueError("O arquivo ou o mapeamento é inválido.")
     if any(type(i) is not int or not 0 <= i < MAX_COLUNAS for i in mapa.values()):
         raise ValueError("Escolha uma coluna válida para cada campo.")
@@ -376,8 +367,8 @@ def _cotacoes(tabelas_por_nome, entrega):
 
 def calcular(con, dados):
     registros = _registros(dados)
-    if not 1 <= len(registros) <= MAX_ENTREGAS:
-        raise ValueError(f"Envie de 1 a {MAX_ENTREGAS} entregas.")
+    if not registros:
+        raise ValueError("Envie pelo menos uma entrega.")
     tabelas = defaultdict(list)
     for linha in con.execute("SELECT * FROM frete_tabela WHERE TRIM(COALESCE(transportadora, '')) <> ''"):
         tabela = dict(linha)
