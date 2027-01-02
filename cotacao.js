@@ -64,7 +64,6 @@
         registros.push({ linha: registros.length + 1, valores: colunas.map(nome => registro.valores[posicoes.get(nome)] ?? '') });
       }
     }
-    if (registros.length > 1000) throw Error('Importe até 1.000 entregas por vez.');
     if (colunas.length > 200) throw Error('O conjunto de XMLs tem mais de 200 campos.');
     return { campos: lista[0].campos, colunas, registros, sugestoes };
   }
@@ -97,7 +96,6 @@
         if (entrada.isDirectory) {
           await lerPastaArrastada(entrada, arquivos);
         } else if (entrada.isFile && /\.xml$/i.test(entrada.name)) {
-          if (arquivos.length >= 1000) throw Error('Importe até 1.000 XMLs por vez.');
           arquivos.push(await new Promise((resolver, rejeitar) => entrada.file(resolver, rejeitar)));
         }
       }
@@ -138,7 +136,6 @@
       for (const {entrada, arquivo} of entradas) {
         if (entrada?.isDirectory) await lerPastaArrastada(entrada, arquivos);
         else if (arquivo) arquivos.push(arquivo);
-        if (arquivos.length > 1000) throw Error('Importe até 1.000 XMLs por vez.');
       }
     } catch (erro) {
       mensagem('Falha ao ler a pasta: ' + erro.message);
@@ -159,8 +156,8 @@
       if (daPasta) mensagem('Nenhum XML encontrado na pasta selecionada.');
       return;
     }
-    if (arquivos.length > 1000 || (arquivos.length > 1 && arquivos.some(f => !f.name.toLowerCase().endsWith('.xml')))) {
-      mensagem('Selecione um XLSX, um CSV, um ZIP com XMLs ou até 1.000 arquivos XML.');
+    if (arquivos.length > 1 && arquivos.some(f => !f.name.toLowerCase().endsWith('.xml'))) {
+      mensagem('Selecione um XLSX, um CSV, um ZIP com XMLs ou vários arquivos XML.');
       return;
     }
     mensagem('Lendo os arquivos de entregas…');
