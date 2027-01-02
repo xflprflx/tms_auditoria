@@ -24,12 +24,13 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 import auditoria
+import cotacao
 import frete
 import municipios
 from auditoria_exportacao import DependenciaFaltando
 
 HOST, PORTA = "127.0.0.1", 8765
-VERSAO = "2026.11.25-2"  # precisa ser igual à do index.html (avisa se só um dos arquivos foi trocado)
+VERSAO = "2026.11.25-3"  # precisa ser igual à do index.html (avisa se só um dos arquivos foi trocado)
 
 # Pasta do programa (funciona também empacotado com PyInstaller)
 if getattr(sys, "frozen", False):
@@ -602,13 +603,30 @@ def exportar_auditoria(params):
         raise ErroApp(str(e)) from e
 
 
+def importar_entregas(params, corpo):
+    try:
+        return cotacao.importar(params.get("nome", ""), corpo, params.get("aba", ""))
+    except ValueError as e:
+        raise ErroApp(str(e)) from e
+
+
+def calcular_cotacoes(dados):
+    try:
+        with banco() as con:
+            return cotacao.calcular(con, dados)
+    except ValueError as e:
+        raise ErroApp(str(e)) from e
+
+
 ROTAS_BINARIAS = {  # POST com o arquivo no corpo (sem JSON)
     "/api/auditoria/upload": enviar_xml_auditoria,
+    "/api/cotacao/importar": importar_entregas,
 }
 
 
 ROTAS = {
     ("GET", "/api/versao"): lambda _: {"versao": VERSAO},
+    ("POST", "/api/cotacao/calcular"): calcular_cotacoes,
     ("GET", "/api/frete/tabelas"): listar_tabelas_frete,
     ("GET", "/api/frete/tabela"): obter_tabela_frete,
     ("GET", "/api/frete/catalogo"): novo_frete_catalogo,
@@ -670,6 +688,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if metodo == "GET" and url.path in ("/", "/index.html"):
                 return self._responder(ARQ_HTML.read_bytes(), "text/html; charset=utf-8")
+            if metodo == "GET" and url.path == "/cotacao.js":
+                return self._responder((PASTA_RECURSOS / "cotacao.js").read_bytes(), "text/javascript; charset=utf-8")
             params = {k: v[0] for k, v in parse_qs(url.query).items()}
             tamanho = int(self.headers.get("Content-Length") or 0) if metodo == "POST" else 0
             limite = 200 if url.path == "/api/auditoria/upload" else 20  # ZIP de XMLs da fatura pode ser grande

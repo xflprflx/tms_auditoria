@@ -25,6 +25,15 @@ O servidor local abre o navegador em `http://127.0.0.1:8765/`. Use `python app.p
 
 O cadastro manual de cidades funciona localmente. Os botões de preenchimento por município, UF ou CEP consultam o IBGE e o ViaCEP e precisam de acesso a esses serviços.
 
+## Cotar entregas
+
+1. Em **Tabelas de frete**, preencha o nome da transportadora e suas regras. A cotação identifica a transportadora por esse nome.
+2. Em **Cotação de entregas**, informe uma entrega ou importe um XLSX, CSV ou um conjunto de XMLs. Para XLSX, selecione a aba. Para planilhas e CSV, a primeira linha preenchida deve conter o cabeçalho. XML de NF-e, CT-e e XML com elementos repetidos `<entrega>` são aceitos.
+3. Confira o mapeamento dos campos. Data, UF de origem, UF de destino, peso bruto em kg e valor da carga em reais são obrigatórios. No arquivo, use data ISO ou DD/MM/AAAA. Você pode informar um valor comum para preencher campos ausentes. Cidades, códigos IBGE, CNPJ/CPF e volume em m³ devem ser informados quando relevantes para o contrato. São aceitas até 1.000 entregas por lote.
+4. Calcule para ver as opções, a menor cotação para cada entrega e a cobertura e soma por transportadora. Abra uma cotação para conferir a memória de cálculo. Corrija os erros por linha e reimporte o arquivo quando necessário.
+
+A cobertura é a da tabela contratual vigente na data informada, respeitando CNPJs, fluxo, rota e destinos. Se mais de uma tabela da mesma transportadora cobrir a entrega, vale a prioridade contratual usada pela auditoria. O comparativo calcula cada entrega separadamente.
+
 ## SQLite existente
 
 O caminho do banco continua compatível com as versões anteriores. O padrão é `%LOCALAPPDATA%\EtiquetasNFe\etiquetas.db` no Windows e `~/.local/share/etiquetas-nfe/etiquetas.db` no Linux. Se o banco padrão ainda não existir, o programa copia o arquivo legado `etiquetas.db` do diretório da aplicação.
@@ -37,7 +46,7 @@ Com as dependências do projeto instaladas, instale o PyInstaller e execute:
 
 ```bat
 python -m pip install pyinstaller
-python -m PyInstaller --onefile --add-data "index.html;." --name AuditoriaCTe app.py
+python -m PyInstaller --onefile --add-data "index.html;." --add-data "cotacao.js;." --name AuditoriaCTe app.py
 ```
 
 O executável ficará em `dist\AuditoriaCTe.exe`. A configuração do banco pode ficar ao lado do executável.

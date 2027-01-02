@@ -665,12 +665,24 @@ def tabela_vigente(con, data, cnpj_nf=None, cnpjs_dest=(), cnpj_cte=None, permit
     Lista de CNPJ do CT-e (transportadora, comparada pela raiz) em branco = qualquer uma; cnpj_cte=None não filtra.
     Entre as que servem, vence a mais específica (CNPJ da empresa informado > CNPJ do CT-e informado), depois a
     de cálculo como saída e depois a de início de vigência mais recente. Devolve (linha, inverso) ou (None, False)."""
+    vigentes = con.execute(
+        "SELECT * FROM frete_tabela WHERE vig_inicio <= ? AND (vig_fim IS NULL OR vig_fim = '' OR vig_fim >= ?)",
+        (data, data),
+    )
+    opcoes = tabelas_aplicaveis(vigentes, data, cnpj_nf, cnpjs_dest, cnpj_cte, permitir_inverso)
+    return opcoes[0] if opcoes else (None, False)
+
+
+def tabelas_aplicaveis(tabelas, data, cnpj_nf=None, cnpjs_dest=(), cnpj_cte=None,
+                       permitir_inverso=True, transportadora_identificada=False):
+    """Ordena os contratos aplicáveis pela mesma prioridade usada na auditoria."""
     nf = re.sub(r"\D", "", cnpj_nf or "")
     dests = [re.sub(r"\D", "", d or "") for d in cnpjs_dest if d]
     cte = re.sub(r"\D", "", cnpj_cte)[:8] if cnpj_cte is not None else None  # transportadora: pela raiz
     melhores = []
-    for t in con.execute("SELECT * FROM frete_tabela WHERE vig_inicio <= ? AND (vig_fim IS NULL OR vig_fim = '' "
-                         "OR vig_fim >= ?)", (data, data)):
+    for t in tabelas:
+        if not t["vig_inicio"] or t["vig_inicio"] > data or (t["vig_fim"] and t["vig_fim"] < data):
+            continue
         fluxo = fluxo_da_tabela(t)
         lista_emp = json.loads(t["cnpjs_nf"] or "[]")
         lista_cte = [re.sub(r"\D", "", c)[:8] for c in json.loads(t["cnpjs_cte"] or "[]")]
@@ -693,10 +705,10 @@ def tabela_vigente(con, data, cnpj_nf=None, cnpjs_dest=(), cnpj_cte=None, permit
             if cte not in lista_cte:
                 continue
             pontos += 1
+        elif lista_cte and transportadora_identificada:
+            pontos += 1
         elif lista_cte:
             pontos -= 0.5  # transportadora desconhecida: prefere tabela sem restrição de transportadora
         melhores.append(((pontos, not inverso, t["vig_inicio"], t["id"]), t, inverso))
-    if not melhores:
-        return None, False
     melhores.sort(key=lambda x: x[0], reverse=True)
-    return melhores[0][1], melhores[0][2]
+    return [(tabela, inverso) for _, tabela, inverso in melhores]

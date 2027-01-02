@@ -236,6 +236,7 @@
   <h1>Auditoria de frete de CT-e</h1>
   <button id="btnAuditoria" aria-current="page">Auditorias</button>
   <button id="btnFrete">Tabelas de frete</button>
+  <button id="btnCotacao">Cotação de entregas</button>
 </header>
 
 <dialog id="dlgListas">
@@ -276,7 +277,7 @@
 </dialog>
 
 <main>
-  <section>
+  <section id="areaAuditoriaFrete">
     <div class="topo">
       <button id="btnVoltarFrete" hidden>← Auditorias</button>
       <h2 id="tituloFrete">Auditoria de CT-e</h2>
@@ -543,6 +544,54 @@
       </div>
     </div>
   </section>
+  <section id="telaCotacao" hidden>
+    <div class="topo"><h2>Cotação de entregas</h2></div>
+    <div class="barra">
+      <button id="cotacaoManual" type="button" aria-pressed="true">Informar entrega</button>
+      <button id="cotacaoArquivo" type="button" aria-pressed="false">Importar arquivo</button>
+    </div>
+    <form id="cotacaoForm" class="painel">
+      <div class="linha">
+        <label class="rotulo-campo">Referência<input name="referencia" type="text"></label>
+        <label class="rotulo-campo">Data do frete<input id="cotacaoData" name="data" type="date" required></label>
+        <label class="rotulo-campo">Peso bruto (kg)<input name="peso" type="text" inputmode="decimal" required></label>
+        <label class="rotulo-campo">Valor da carga (R$)<input name="valor" type="text" inputmode="decimal" required></label>
+        <label class="rotulo-campo">Volume (m³)<input name="volume" type="text" inputmode="decimal"></label>
+      </div>
+      <fieldset class="linha">
+        <legend>Origem</legend>
+        <label class="rotulo-campo">UF<input name="uf_ini" type="text" maxlength="2" required></label>
+        <label class="rotulo-campo">Cidade<input name="cidade_ini" type="text"></label>
+        <label class="rotulo-campo">Código IBGE<input name="cmun_ini" type="text" maxlength="7"></label>
+        <label class="rotulo-campo">CNPJ ou CPF do remetente<input name="rem_doc" type="text"></label>
+      </fieldset>
+      <fieldset class="linha">
+        <legend>Destino</legend>
+        <label class="rotulo-campo">UF<input name="uf_fim" type="text" maxlength="2" required></label>
+        <label class="rotulo-campo">Cidade<input name="cidade_fim" type="text"></label>
+        <label class="rotulo-campo">Código IBGE<input name="cmun_fim" type="text" maxlength="7"></label>
+        <label class="rotulo-campo">CNPJ ou CPF do destinatário<input name="dest_doc" type="text"></label>
+      </fieldset>
+      <p class="suave">Preencha cidade, código IBGE e documentos quando as regras da tabela dependerem desses dados. Informe o volume quando houver cubagem.</p>
+      <button id="cotacaoCalcularManual" class="primario" type="submit">Calcular fretes</button>
+    </form>
+    <div id="cotacaoImportar" class="painel" hidden>
+      <label class="rotulo-campo">Entregas em XLSX, CSV ou XML
+        <input id="cotacaoUpload" type="file" accept=".xlsx,.csv,.xml" multiple>
+      </label>
+      <p class="suave">Selecione uma planilha, um CSV ou um conjunto de XMLs de NF-e, CT-e ou com elementos &lt;entrega&gt;.</p>
+      <label class="rotulo-campo" id="cotacaoAbaLinha" hidden>Aba<select id="cotacaoAba"></select></label>
+      <div id="cotacaoMapeamento" hidden>
+        <details class="ajuda"><summary>Prévia das primeiras entregas</summary><div id="cotacaoPreview" style="overflow:auto"></div></details>
+        <h3>Mapeamento de campos</h3>
+        <p class="suave">Escolha a coluna que corresponde a cada campo. Preencha um valor comum quando o campo estiver ausente ou a célula estiver vazia.</p>
+        <div id="cotacaoCampos"></div>
+        <button id="cotacaoCalcularArquivo" class="primario" type="button">Calcular fretes</button>
+      </div>
+    </div>
+    <p id="cotacaoStatus" role="status"></p>
+    <div id="cotacaoResultados" style="overflow:auto"></div>
+  </section>
 </main>
 
 
@@ -610,7 +659,14 @@ const UNIDADE = { fixo: 'R$', kg: 'R$/kg', pct_valor: '%', fracao_kg: 'R$/fraç�
 // números aparecem com vírgula na tela e são lidos de volta no servidor
 const numTela = v => v == null || v === '' ? '' : String(v).replace('.', ',');
 
+function sairDaCotacao() {
+  $('areaAuditoriaFrete').hidden = false;
+  $('telaCotacao').hidden = true;
+  $('btnCotacao').removeAttribute('aria-current');
+}
+
 async function mostrarFrete() {
+  sairDaCotacao();
   $('freteLista').hidden = false;
   $('freteEditor').hidden = true;
   $('freteAud').hidden = true;
@@ -650,6 +706,7 @@ async function mostrarFrete() {
 }
 
 $('btnFrete').onclick = () => {
+  if (!$('telaCotacao').hidden) return mostrarFrete();
   if ($('freteLista').hidden && ($('freteEditor').hidden || confirm('Sair sem salvar a tabela?'))) mostrarFrete();
 };
 $('btnVoltarFrete').onclick = () => {
@@ -677,6 +734,7 @@ const difCls = v => v > 0.0049 ? 'dif-mais' : v < -0.0049 ? 'dif-menos' : '';
 const numBR = v => Number(String(v).trim().replace(/\./g, '').replace(',', '.'));
 
 function telaAud(detalhe) {
+  sairDaCotacao();
   ['freteLista', 'freteEditor'].forEach(id => $(id).hidden = true);
   $('btnAuditoria').setAttribute('aria-current', 'page');
   $('btnFrete').removeAttribute('aria-current');
@@ -765,6 +823,7 @@ function resumoEnvio(t) {
 }
 
 $('btnAuditoria').onclick = () => {
+  if (!$('telaCotacao').hidden) return mostrarAuditorias();
   if (!$('freteAud').hidden && $('audDetalhe').hidden) return;
   if ($('freteEditor').hidden || confirm('Sair sem salvar a tabela?')) mostrarAuditorias();
 };
@@ -2069,7 +2128,7 @@ $('btnSimular').onclick = async () => {
 };
 
 // confere se app.py e index.html são da mesma versão (acontece quando só um dos arquivos foi trocado)
-const VERSAO_TELA = '2026.11.25-2';
+const VERSAO_TELA = '2026.11.25-3';
 fetch('/api/versao').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(v => {
   if (v.versao === VERSAO_TELA) return;
   const aviso = document.createElement('div');
@@ -2082,5 +2141,6 @@ fetch('/api/versao').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(v =>
 
 mostrarAuditorias();
 </script>
+<script src="/cotacao.js" defer></script>
 </body>
 </html>
