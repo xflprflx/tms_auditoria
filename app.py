@@ -449,6 +449,7 @@ def enviar_xml_auditoria(params, corpo):
 def processar_auditoria(dados):
     aid = _id(dados)
     with banco() as con:
+        con.execute("BEGIN IMMEDIATE")
         a = con.execute("SELECT * FROM auditoria WHERE id = ?", (aid,)).fetchone()
         if not a:
             raise ErroApp("Auditoria não encontrada.")
@@ -479,6 +480,27 @@ def _carregar_auditoria(aid):
 def obter_auditoria(params):
     a, ctes = _carregar_auditoria(_id(params))
     return {"auditoria": a, "ctes": ctes}
+
+
+def historico_auditoria(params):
+    aid = _id(params)
+    with banco() as con:
+        execucoes = con.execute(
+            "SELECT id, processado_em, tolerancia, esperado, diferenca FROM auditoria_execucao "
+            "WHERE auditoria_id = ? ORDER BY id DESC", (aid,)
+        )
+        return {"execucoes": [dict(execucao) for execucao in execucoes]}
+
+
+def obter_execucao_auditoria(params):
+    with banco() as con:
+        row = con.execute(
+            "SELECT dados FROM auditoria_execucao WHERE auditoria_id = ? AND id = ?",
+            (_id(params), _id(params, "execucao")),
+        ).fetchone()
+    if not row:
+        raise ErroApp("Processamento não encontrado nesta auditoria.")
+    return json.loads(row["dados"])
 
 
 def equivalencia_auditoria(dados):
@@ -556,6 +578,7 @@ def excluir_auditoria(dados):
     aid = _id(dados)
     with banco() as con:
         con.execute("DELETE FROM auditoria_cte WHERE auditoria_id = ?", (aid,))
+        con.execute("DELETE FROM auditoria_execucao WHERE auditoria_id = ?", (aid,))
         con.execute("DELETE FROM auditoria WHERE id = ?", (aid,))
     return {"ok": True}
 
@@ -601,6 +624,8 @@ ROTAS = {
     ("POST", "/api/auditoria/nova"): nova_auditoria,
     ("POST", "/api/auditoria/processar"): processar_auditoria,
     ("GET", "/api/auditoria"): obter_auditoria,
+    ("GET", "/api/auditoria/historico"): historico_auditoria,
+    ("GET", "/api/auditoria/execucao"): obter_execucao_auditoria,
     ("POST", "/api/auditoria/excluir"): excluir_auditoria,
     ("POST", "/api/auditoria/equivalencia"): equivalencia_auditoria,
     ("GET", "/api/auditoria/listas"): listas_auditoria,
